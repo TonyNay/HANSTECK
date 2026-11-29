@@ -1,10 +1,16 @@
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/config";
+import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigurado } from "@/lib/config";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!SUPABASE_URL || !SUPABASE_KEY) return response;
+  // Sin configuración válida, todo el panel muestra la pantalla de login con el aviso
+  if (!supabaseConfigurado) {
+    if (request.nextUrl.pathname.startsWith("/admin/login")) return response;
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin/login";
+    return NextResponse.redirect(url);
+  }
 
   const supabase = createServerClient(
     SUPABASE_URL,

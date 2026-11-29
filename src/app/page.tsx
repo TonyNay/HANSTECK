@@ -1,5 +1,5 @@
 import Catalogo from "@/components/Catalogo";
-import { NEGOCIO, supabaseConfigurado } from "@/lib/config";
+import { NEGOCIO, problemaSupabase } from "@/lib/config";
 import { categoriasDemo, productosDemo } from "@/lib/demo";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import type { Categoria, ProductoPublico, PuntoEntrega } from "@/lib/types";
@@ -7,8 +7,12 @@ import type { Categoria, ProductoPublico, PuntoEntrega } from "@/lib/types";
 export const revalidate = 60;
 
 async function cargarDatos() {
-  if (!supabaseConfigurado) {
-    return { categorias: categoriasDemo, productos: productosDemo, puntos: [] as PuntoEntrega[], demo: true };
+  const problema = problemaSupabase();
+  if (problema) {
+    return {
+      categorias: categoriasDemo, productos: productosDemo, puntos: [] as PuntoEntrega[], demo: true,
+      aviso: problema === "sin-configurar" ? null : problema,
+    };
   }
   const supabase = await crearClienteServidor();
   const [cats, prods, pts] = await Promise.all([
@@ -26,11 +30,12 @@ async function cargarDatos() {
     productos: (prods.data ?? []) as ProductoPublico[],
     puntos: (pts.data ?? []) as PuntoEntrega[],
     demo: false,
+    aviso: prods.error ? `No se pudo leer el catálogo: ${prods.error.message}` : null,
   };
 }
 
 export default async function Inicio() {
-  const { categorias, productos, puntos, demo } = await cargarDatos();
+  const { categorias, productos, puntos, demo, aviso } = await cargarDatos();
 
   return (
     <main className="min-h-screen">
@@ -46,6 +51,12 @@ export default async function Inicio() {
           </ul>
         </div>
       </header>
+
+      {aviso && (
+        <div className="mx-auto mt-4 max-w-6xl px-4">
+          <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">⚠️ Configuración: {aviso}</p>
+        </div>
+      )}
 
       {demo && (
         <div className="mx-auto mt-4 max-w-6xl px-4">

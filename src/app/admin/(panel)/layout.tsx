@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cerrarSesion } from "../actions";
-import { supabaseConfigurado } from "@/lib/config";
+import { problemaSupabase } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -14,13 +14,15 @@ const MENU = [
 ];
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
-  if (!supabaseConfigurado) {
+  const problema = problemaSupabase();
+  if (problema) {
     return (
       <main className="mx-auto max-w-xl p-6">
         <div className="tarjeta space-y-2">
           <h1 className="text-xl font-bold">Falta conectar Supabase</h1>
+          {problema !== "sin-configurar" && <p className="rounded bg-red-50 p-2 text-sm text-red-800">{problema}</p>}
           <p className="text-sm text-gray-600">
-            Crea el archivo <code>.env.local</code> con las variables de <code>.env.example</code> y vuelve a iniciar la app.
+            Revisa las variables en Vercel (Settings → Environment Variables) y vuelve a desplegar.
             Los pasos están en el README.
           </p>
         </div>

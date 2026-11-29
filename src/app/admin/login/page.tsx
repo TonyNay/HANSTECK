@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { crearClienteNavegador } from "@/lib/supabase/client";
+import { problemaSupabase } from "@/lib/config";
 
 export default function Login() {
   const router = useRouter();
@@ -10,6 +11,8 @@ export default function Login() {
   const [clave, setClave] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+
+  const problema = problemaSupabase();
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault();
@@ -29,10 +32,15 @@ export default function Login() {
           <h1 className="text-2xl font-extrabold text-marca">HansTeck</h1>
           <p className="text-sm text-gray-500">Sistema de ventas</p>
         </div>
+        {problema && (
+          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+            {problema === "sin-configurar" ? "Falta configurar Supabase en Vercel (Settings → Environment Variables)." : problema}
+          </p>
+        )}
         <input className="input" type="email" placeholder="Correo" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input className="input" type="password" placeholder="Contraseña" value={clave} onChange={(e) => setClave(e.target.value)} required />
         {error && <p className="text-sm text-red-600">{error}</p>}
-        <button className="btn-primario w-full" disabled={cargando}>{cargando ? "Entrando…" : "Entrar"}</button>
+        <button className="btn-primario w-full" disabled={cargando || Boolean(problema)}>{cargando ? "Entrando…" : "Entrar"}</button>
       </form>
     </main>
   );
