@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    serverActions: { bodySizeLimit: "6mb" }, // fotos tomadas con el celular
+  },
 };
 
 export default nextConfig;

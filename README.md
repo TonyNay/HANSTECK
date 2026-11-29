@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HansTeck · Web y sistema de ventas
 
-## Getting Started
+Catálogo online con pedido por WhatsApp + panel privado para registrar ventas, stock, compras y gastos.
+Stack: **Next.js 15 (TypeScript, Tailwind)** · **Supabase** (base de datos, login y fotos) · **Vercel** (hosting). Todo en planes gratuitos.
 
-First, run the development server:
+## Qué incluye
 
+| Parte | Ruta | Qué hace |
+|---|---|---|
+| Catálogo público | `/` | Productos con foto, precio, ofertas y stock. Carrito que arma el mensaje y abre WhatsApp. |
+| Resumen | `/admin` | Vendido hoy y en el mes, ganancia neta (venta − costo − gastos), stock bajo, más vendidos, ventas por canal. |
+| Vender | `/admin/ventas/nueva` | Registrar una venta desde el celular: productos, canal (FB, Marketplace, WhatsApp…), pago (Yape, Plin, efectivo), punto de entrega. Descuenta stock. |
+| Ventas | `/admin/ventas` | Historial, marcar pedidos pendientes como entregados, anular (devuelve el stock). |
+| Productos | `/admin/productos` | Crear y editar productos con foto, costo y precio; ver margen; ajustar stock. |
+| Compras | `/admin/compras` | Mercadería de proveedores: suma stock y recalcula el costo promedio. |
+| Gastos | `/admin/gastos` | Publicidad, pasajes, empaques… para saber la ganancia real. |
+
+Sin Supabase configurado, el catálogo se muestra en **modo demostración** con productos de ejemplo.
+
+## Puesta en marcha (unos 20 minutos)
+
+### 1. Supabase
+1. Crea una cuenta en https://supabase.com y un proyecto nuevo (región: *South America (São Paulo)*).
+2. Ve a **SQL Editor → New query**, pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql) y presiona **Run**.
+3. Ve a **Authentication → Users → Add user → Create new user** y crea un usuario para ti y otro para tu socio (correo + contraseña, marca *Auto Confirm User*).
+4. En **Authentication → Sign In / Providers**, desactiva *Allow new users to sign up* para que nadie más pueda registrarse.
+5. En **Project Settings → API** copia la *Project URL* y la *anon public key*.
+
+### 2. En tu computadora
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/TonyNay/HANSTECK.git
+cd HANSTECK
+npm install
+cp .env.example .env.local   # y completa los 3 valores
+npm run dev                  # abre http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Publicar en Vercel
+1. Entra a https://vercel.com con tu cuenta de GitHub → **Add New → Project** → elige `HANSTECK`.
+2. En **Environment Variables** agrega las mismas 3 variables de `.env.local`.
+3. **Deploy**. Tu web queda en `https://hansteck.vercel.app` (o similar). Cada `git push` vuelve a publicar solo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Instalar el panel en el celular
+Abre `https://tu-web.vercel.app/admin` en Chrome del celular → menú ⋮ → **Agregar a pantalla de inicio**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Estructura
+```
+supabase/schema.sql        tablas, funciones de stock, seguridad (RLS) y datos iniciales
+src/app/page.tsx           catálogo público
+src/components/Catalogo.tsx  filtros, carrito y mensaje de WhatsApp
+src/app/admin/             panel (login, resumen, ventas, productos, compras, gastos)
+src/app/admin/actions.ts   acciones del servidor (guardar, vender, anular…)
+src/lib/config.ts          nombre del negocio, WhatsApp, canales y métodos de pago
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Seguridad
+- El público solo puede **leer** productos activos, categorías y puntos de entrega. El **costo** de los productos no es visible para el público.
+- Ventas, compras y gastos solo los ven usuarios con login.
+- Nunca subas `.env.local` a GitHub (ya está en `.gitignore`).
