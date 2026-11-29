@@ -3,6 +3,20 @@
 -- Ejecutar completo en Supabase > SQL Editor > New query > Run
 -- =====================================================================
 
+-- ---------- Reinicio: borra lo creado en un intento anterior ----------
+-- Permite volver a ejecutar este archivo sin errores. OJO: borra los datos
+-- de estas tablas, así que úsalo solo al instalar por primera vez.
+drop view if exists v_top_productos, v_ventas_detalle;
+drop table if exists venta_items, ventas, compras, gastos, productos, puntos_entrega, categorias cascade;
+drop function if exists aplicar_compra() cascade;
+drop function if exists registrar_venta(jsonb, canal_venta, metodo_pago, bigint, text, text, text, estado_venta);
+drop function if exists anular_venta(bigint);
+drop type if exists canal_venta, metodo_pago, estado_venta cascade;
+drop policy if exists "fotos publicas" on storage.objects;
+drop policy if exists "equipo sube fotos" on storage.objects;
+drop policy if exists "equipo edita fotos" on storage.objects;
+drop policy if exists "equipo borra fotos" on storage.objects;
+
 -- ---------- Tipos ----------
 create type canal_venta as enum ('facebook', 'marketplace', 'whatsapp', 'web', 'presencial', 'otro');
 create type metodo_pago as enum ('yape', 'plin', 'efectivo', 'transferencia', 'otro');
