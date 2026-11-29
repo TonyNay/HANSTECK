@@ -19,7 +19,7 @@ export default async function Directorio({ tabla, editar, buscar }: { tabla: "cl
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{titulo}</h1>
+      <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{titulo}</h1>
 
       <form action={guardar} key={actual?.id ?? "nuevo"} className="tarjeta grid gap-3 sm:grid-cols-2">
         <p className="font-semibold sm:col-span-2">{actual ? `Editar: ${actual.nombre}` : `Nuevo ${tabla === "clientes" ? "cliente" : "proveedor"}`}</p>
@@ -40,13 +40,13 @@ export default async function Directorio({ tabla, editar, buscar }: { tabla: "cl
         <button className="btn-secundario">Buscar</button>
       </form>
 
-      {lista.length === 0 && <p className="tarjeta text-sm text-gray-500">No hay registros.</p>}
+      {lista.length === 0 && <p className="tarjeta text-sm text-slate-500">No hay registros.</p>}
       <div className="space-y-2">
         {lista.map((c) => (
           <div key={c.id} className={`tarjeta flex flex-wrap items-center gap-3 p-3 text-sm ${c.activo ? "" : "opacity-50"}`}>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{c.nombre} {!c.activo && <span className="text-xs font-normal">(inactivo)</span>}</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-slate-500">
                 {[c[doc] && `${etiquetaDoc}: ${c[doc]}`, c.telefono, c.email, c.direccion].filter(Boolean).join(" · ") || "Sin datos de contacto"}
               </p>
             </div>
@@ -57,7 +57,7 @@ export default async function Directorio({ tabla, editar, buscar }: { tabla: "cl
             <form action={cambiar}>
               <input type="hidden" name="id" value={c.id} />
               <input type="hidden" name="activo" value={String(!c.activo)} />
-              <button className="text-xs text-gray-500 hover:underline">{c.activo ? "Desactivar" : "Activar"}</button>
+              <button className="text-xs text-slate-500 hover:underline">{c.activo ? "Desactivar" : "Activar"}</button>
             </form>
           </div>
         ))}

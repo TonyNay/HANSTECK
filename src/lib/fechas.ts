@@ -13,3 +13,7 @@ export function inicioMes(fecha = hoyLima()) {
 export function fechaCorta(iso: string) {
   return new Date(iso).toLocaleString("es-PE", { timeZone: "America/Lima", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
+/** Inicio del día siguiente (para filtrar "hasta" inclusive). */
+export function finDia(fecha: string) {
+  return new Date(new Date(inicioDia(fecha)).getTime() + 86400000).toISOString();
+}

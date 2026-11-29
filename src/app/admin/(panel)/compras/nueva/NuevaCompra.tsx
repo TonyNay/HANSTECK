@@ -39,9 +39,12 @@ export default function NuevaCompra({ productos, proveedores }: { productos: P[]
   };
 
   return (
-    <div className="max-w-xl space-y-4">
-      <Link href="/admin/compras" className="text-sm text-gray-500">← Compras</Link>
-      <h1 className="text-2xl font-bold">Nueva compra</h1>
+    <div className="max-w-2xl space-y-4">
+      <Link href="/admin/compras" className="text-sm text-slate-500">← Pedidos a proveedores</Link>
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Nuevo pedido a proveedor</h1>
+        <p className="text-sm text-slate-500">Registra lo que compraste. Si ya lo recibiste, el stock se suma al instante.</p>
+      </div>
 
       <section className="tarjeta space-y-3">
         <div className="flex gap-2">
@@ -57,20 +60,20 @@ export default function NuevaCompra({ productos, proveedores }: { productos: P[]
           {sugeridos.length > 0 && (
             <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border bg-white shadow-lg">
               {sugeridos.map((p) => (
-                <li key={p.id}><button className="flex w-full justify-between px-3 py-2 text-left text-sm hover:bg-gray-50" onClick={() => agregar(p)}>
-                  <span>{p.nombre}</span><span className="text-gray-500">stock {p.stock}</span></button></li>
+                <li key={p.id}><button className="flex w-full justify-between px-3 py-2 text-left text-sm hover:bg-slate-50" onClick={() => agregar(p)}>
+                  <span>{p.nombre}</span><span className="text-slate-500">stock {p.stock}</span></button></li>
               ))}
             </ul>
           )}
         </div>
-        {items.length === 0 && <p className="text-sm text-gray-500">Agrega los productos que compraste. ¿Producto nuevo? Créalo primero en <Link className="underline" href="/admin/productos/nuevo">Productos</Link>.</p>}
+        {items.length === 0 && <p className="text-sm text-slate-500">Agrega los productos que compraste. ¿Producto nuevo? Créalo primero en <Link className="underline" href="/admin/productos/nuevo">Productos</Link>.</p>}
         {items.map((it, k) => {
           const p = productos.find((x) => x.id === it.producto_id)!;
           return (
             <div key={it.producto_id} className="flex items-center gap-2 text-sm">
               <span className="min-w-0 flex-1 truncate">{p.nombre}</span>
               <input type="number" min={1} value={it.cantidad} onChange={(e) => editar(k, { cantidad: Math.max(1, Number(e.target.value)) })} className="input w-16 px-2 text-center" aria-label="Cantidad" />
-              <span className="text-gray-400">× S/</span>
+              <span className="text-slate-400">× S/</span>
               <input type="number" min={0} step="0.1" value={it.costo_unitario} onChange={(e) => editar(k, { costo_unitario: Number(e.target.value) })} className="input w-20 px-2 text-right" aria-label="Costo unitario" />
               <button className="px-1 text-red-500" onClick={() => setItems((xs) => xs.filter((_, j) => j !== k))} aria-label="Quitar">✕</button>
             </div>

@@ -1,3 +1,4 @@
+import { Encabezado } from "@/components/admin/ui";
 import { abrirTurno, cerrarTurno, movimientoCaja } from "../../acciones-gestion";
 import { soles } from "@/lib/config";
 import { fechaCorta } from "@/lib/fechas";
@@ -17,7 +18,7 @@ export default async function Caja() {
   const abierto = abiertoData as Turno | null;
 
   const [{ data: historial }, resumen, movs, { data: perfiles }] = await Promise.all([
-    supabase.from("turnos_caja").select("*").eq("estado", "cerrado").order("cierre", { ascending: false }).limit(20),
+    supabase.from("turnos_caja").select("*").eq("usuario", perfil.id).eq("estado", "cerrado").order("cierre", { ascending: false }).limit(20),
     abierto ? supabase.rpc("resumen_turno", { p_turno_id: abierto.id }).single() : Promise.resolve({ data: null }),
     abierto ? supabase.from("movimientos_caja").select("*").eq("turno_id", abierto.id).order("fecha", { ascending: false }) : Promise.resolve({ data: [] }),
     supabase.from("perfiles").select("id, nombre"),
@@ -27,12 +28,12 @@ export default async function Caja() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Caja</h1>
+      <Encabezado titulo="Mi caja" descripcion="Controla el efectivo de tu turno: apertura, movimientos y cierre." />
 
       {!abierto ? (
         <form action={abrirTurno} className="tarjeta max-w-md space-y-3">
           <p className="font-semibold">Abrir caja</p>
-          <p className="text-sm text-gray-500">¿Con cuánto efectivo empiezas? (sencillo para dar vuelto)</p>
+          <p className="text-sm text-slate-500">¿Con cuánto efectivo empiezas? (sencillo para dar vuelto)</p>
           <input name="monto_inicial" type="number" step="0.1" min="0" className="input" placeholder="S/ 0.00" defaultValue={0} />
           <button className="btn-primario w-full">Abrir caja</button>
         </form>
@@ -71,7 +72,7 @@ export default async function Caja() {
             <form action={cerrarTurno} className="tarjeta space-y-3">
               <p className="font-semibold">Cerrar caja</p>
               <input type="hidden" name="turno_id" value={abierto.id} />
-              <p className="text-sm text-gray-500">Cuenta el efectivo y escribe cuánto hay. El sistema calcula si sobra o falta.</p>
+              <p className="text-sm text-slate-500">Cuenta el efectivo y escribe cuánto hay. El sistema calcula si sobra o falta.</p>
               <input name="monto_real" type="number" step="0.1" min="0" className="input" placeholder={`Esperado: ${soles(r?.esperado ?? 0)}`} required />
               <button className="btn-primario w-full">Cerrar caja</button>
             </form>
@@ -94,16 +95,16 @@ export default async function Caja() {
       )}
 
       <section>
-        <h2 className="mb-2 font-semibold">Cierres anteriores</h2>
-        {(historial ?? []).length === 0 && <p className="text-sm text-gray-500">Aún no hay cierres.</p>}
+        <h2 className="mb-2 text-sm font-semibold text-slate-900">Mis cierres anteriores</h2>
+        {(historial ?? []).length === 0 && <p className="text-sm text-slate-500">Aún no hay cierres.</p>}
         <div className="space-y-2">
           {((historial ?? []) as Turno[]).map((t) => (
             <div key={t.id} className="tarjeta flex flex-wrap justify-between gap-2 p-3 text-sm">
               <span>
                 <b>{fechaCorta(t.apertura)} → {t.cierre && fechaCorta(t.cierre)}</b>
-                <span className="block text-xs text-gray-500">{nombreDe(t.usuario)} · esperado {soles(t.monto_sistema ?? 0)} · contado {soles(t.monto_real ?? 0)}</span>
+                <span className="block text-xs text-slate-500">{nombreDe(t.usuario)} · esperado {soles(t.monto_sistema ?? 0)} · contado {soles(t.monto_real ?? 0)}</span>
               </span>
-              <span className={`font-semibold ${(t.diferencia ?? 0) < 0 ? "text-red-600" : (t.diferencia ?? 0) > 0 ? "text-green-700" : "text-gray-600"}`}>
+              <span className={`font-semibold ${(t.diferencia ?? 0) < 0 ? "text-red-600" : (t.diferencia ?? 0) > 0 ? "text-green-700" : "text-slate-600"}`}>
                 {(t.diferencia ?? 0) === 0 ? "Cuadra ✓" : `${(t.diferencia ?? 0) > 0 ? "Sobra" : "Falta"} ${soles(Math.abs(t.diferencia ?? 0))}`}
               </span>
             </div>
@@ -116,10 +117,10 @@ export default async function Caja() {
 
 function Dato({ t, v, nota, fuerte }: { t: string; v: number; nota?: string; fuerte?: boolean }) {
   return (
-    <div className={`rounded-lg p-2 ${fuerte ? "bg-marca text-white" : "bg-gray-50"}`}>
-      <dt className={`text-xs ${fuerte ? "text-white/80" : "text-gray-500"}`}>{t}</dt>
+    <div className={`rounded-md p-3 ${fuerte ? "bg-navy text-white" : "bg-slate-50"}`}>
+      <dt className={`text-xs ${fuerte ? "text-white/80" : "text-slate-500"}`}>{t}</dt>
       <dd className="font-bold">{soles(v)}</dd>
-      {nota && <dd className="text-[11px] text-gray-400">{nota}</dd>}
+      {nota && <dd className="text-[11px] text-slate-400">{nota}</dd>}
     </div>
   );
 }

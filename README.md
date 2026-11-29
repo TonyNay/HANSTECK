@@ -31,6 +31,7 @@ Sin Supabase configurado, el catálogo se muestra en **modo demostración** con 
    1. [`supabase/schema.sql`](supabase/schema.sql): tablas base (solo la primera vez, borra datos si se repite)
    2. [`supabase/permisos.sql`](supabase/permisos.sql): permisos de acceso
    3. [`supabase/02_gestionpro.sql`](supabase/02_gestionpro.sql): caja, kardex, clientes, proveedores, roles (no borra datos)
+   4. [`supabase/03_formal.sql`](supabase/03_formal.sql): correcciones de ventas, control de precios (solo admin), reportes de recargas y productos (no borra datos)
 3. Ve a **Authentication → Users → Add user → Create new user** y crea un usuario para ti y otro para tu socio (correo + contraseña, marca *Auto Confirm User*).
 4. En **Authentication → Sign In / Providers**, desactiva *Allow new users to sign up* para que nadie más pueda registrarse.
 5. Toca **Connect** (arriba) y copia `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. (La antigua *anon key* también funciona.)

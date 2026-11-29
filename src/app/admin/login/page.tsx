@@ -37,7 +37,7 @@ export default function Login() {
       <form onSubmit={entrar} className="tarjeta w-full max-w-sm space-y-4 p-6">
         <div>
           <h1 className="text-2xl font-extrabold text-marca">HansTeck</h1>
-          <p className="text-sm text-gray-500">Sistema de ventas</p>
+          <p className="text-sm text-slate-500">Sistema de ventas</p>
         </div>
         {inactivo && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Tu usuario está desactivado. Habla con el administrador.</p>}
         {problema && (

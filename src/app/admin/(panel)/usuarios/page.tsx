@@ -17,8 +17,8 @@ export default async function Usuarios() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Usuarios</h1>
-      <div className="tarjeta space-y-1 text-sm text-gray-600">
+      <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Usuarios y roles</h1>
+      <div className="tarjeta space-y-1 text-sm text-slate-600">
         <p><b>Para agregar un usuario:</b> en Supabase ve a Authentication → Users → Add user → Create new user (marca <i>Auto Confirm User</i>). Aparecerá aquí como Vendedor y le asignas el rol.</p>
         <ul className="list-disc pl-5 text-xs">
           {(Object.keys(QUE_PUEDE) as Rol[]).map((r) => <li key={r}><b>{NOMBRE_ROL[r]}:</b> {QUE_PUEDE[r]}</li>)}
@@ -30,7 +30,7 @@ export default async function Usuarios() {
             <input type="hidden" name="id" value={p.id} />
             <div>
               <input name="nombre" className="input" defaultValue={p.nombre ?? ""} placeholder="Nombre" aria-label="Nombre" />
-              <p className="mt-1 text-xs text-gray-500">{p.email}{p.id === yo.id && " · (tú)"}</p>
+              <p className="mt-1 text-xs text-slate-500">{p.email}{p.id === yo.id && " · (tú)"}</p>
             </div>
             <select name="rol" className="input" defaultValue={p.rol} aria-label="Rol">
               {(Object.keys(NOMBRE_ROL) as Rol[]).map((r) => <option key={r} value={r}>{NOMBRE_ROL[r]}</option>)}

@@ -146,3 +146,60 @@ export async function actualizarPerfil(formData: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath("/admin/usuarios");
 }
+
+// ---------- Precios (solo administrador) ----------
+export async function guardarPrecios(formData: FormData) {
+  await exigirRol(["admin"]);
+  const supabase = await crearClienteServidor();
+  const cambios: { id: number; precio_venta: number; precio_antes: number | null }[] = [];
+  for (const [k, v] of formData.entries()) {
+    const m = /^precio_(\d+)$/.exec(k);
+    if (!m) continue;
+    const id = Number(m[1]);
+    const nuevo = num(v);
+    const original = num(formData.get(`original_${id}`));
+    const antes = num(formData.get(`antes_${id}`));
+    const antesOriginal = num(formData.get(`antes_original_${id}`));
+    if (nuevo !== null && (nuevo !== original || antes !== antesOriginal)) cambios.push({ id, precio_venta: nuevo, precio_antes: antes });
+  }
+  for (const c of cambios) {
+    const { error } = await supabase.from("productos").update({ precio_venta: c.precio_venta, precio_antes: c.precio_antes }).eq("id", c.id);
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
+}
+
+// ---------- Categorías ----------
+export async function guardarCategoria(formData: FormData) {
+  await exigirRol(["admin", "almacen"]);
+  const supabase = await crearClienteServidor();
+  const id = num(formData.get("id"));
+  const datos = { nombre: txt(formData.get("nombre")) ?? "", orden: num(formData.get("orden")) ?? 0 };
+  if (!datos.nombre) throw new Error("El nombre es obligatorio");
+  const { error } = id ? await supabase.from("categorias").update(datos).eq("id", id) : await supabase.from("categorias").insert(datos);
+  if (error) throw new Error(error.code === "23505" ? "Ya existe una categoría con ese nombre" : error.message);
+  revalidatePath("/admin/inventario/categorias");
+  revalidatePath("/", "layout");
+}
+
+export async function eliminarCategoria(formData: FormData) {
+  await exigirRol(["admin", "almacen"]);
+  const supabase = await crearClienteServidor();
+  await supabase.from("categorias").delete().eq("id", num(formData.get("id")));
+  revalidatePath("/admin/inventario/categorias");
+  revalidatePath("/", "layout");
+}
+
+// ---------- Sedes / puntos de entrega ----------
+export async function guardarSede(formData: FormData) {
+  await exigirRol(["admin"]);
+  const supabase = await crearClienteServidor();
+  const id = num(formData.get("id"));
+  const datos = { nombre: txt(formData.get("nombre")) ?? "", referencia: txt(formData.get("referencia")), activo: formData.get("activo") !== "false" };
+  if (!datos.nombre) throw new Error("El nombre es obligatorio");
+  const { error } = id ? await supabase.from("puntos_entrega").update(datos).eq("id", id) : await supabase.from("puntos_entrega").insert(datos);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/sedes");
+  revalidatePath("/", "layout");
+}
