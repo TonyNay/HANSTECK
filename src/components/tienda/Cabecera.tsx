@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { BotonCarrito } from "./Carrito";
+import EnlaceCuenta from "./EnlaceCuenta";
 import { slugCategoria } from "./util";
 
 export default function Cabecera({ categorias, whatsapp }: { categorias: { id: number; nombre: string }[]; whatsapp: string }) {
@@ -36,6 +37,7 @@ export default function Cabecera({ categorias, whatsapp }: { categorias: { id: n
           <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener" className="hidden items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 sm:flex">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#25D366] text-xs font-bold text-white">W</span> Ayuda
           </a>
+          <EnlaceCuenta />
           <BotonCarrito />
         </div>
       </div>

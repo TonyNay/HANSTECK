@@ -203,3 +203,48 @@ export async function guardarSede(formData: FormData) {
   revalidatePath("/admin/sedes");
   revalidatePath("/", "layout");
 }
+
+// ---------- Pedidos de la tienda web ----------
+export async function cambiarEstadoPedidoWeb(formData: FormData) {
+  await exigirRol(["admin", "vendedor"]);
+  const estado = txt(formData.get("estado"));
+  if (!estado || !["nuevo", "confirmado", "cancelado"].includes(estado)) return;
+  const supabase = await crearClienteServidor();
+  const { data: { user } } = await supabase.auth.getUser();
+  await supabase.from("pedidos_web").update({ estado, atendido_por: user?.id, actualizado_en: new Date().toISOString() })
+    .eq("id", num(formData.get("id"))).neq("estado", "convertido");
+  revalidatePath("/admin", "layout");
+}
+
+// ---------- Promociones y destacados ----------
+export async function ponerOferta(formData: FormData) {
+  await exigirRol(["admin"]);
+  const id = num(formData.get("id"));
+  const oferta = num(formData.get("precio_oferta"));
+  const supabase = await crearClienteServidor();
+  const { data: p } = await supabase.from("productos").select("precio_venta, precio_antes").eq("id", id).maybeSingle();
+  if (!p || oferta === null || oferta <= 0) return;
+  const normal = Number(p.precio_antes ?? p.precio_venta);
+  if (oferta >= normal) throw new Error("El precio de oferta debe ser menor al precio normal");
+  const { error } = await supabase.from("productos").update({ precio_venta: oferta, precio_antes: normal }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/", "layout");
+}
+
+export async function quitarOferta(formData: FormData) {
+  await exigirRol(["admin"]);
+  const id = num(formData.get("id"));
+  const supabase = await crearClienteServidor();
+  const { data: p } = await supabase.from("productos").select("precio_antes").eq("id", id).maybeSingle();
+  if (!p?.precio_antes) return;
+  const { error } = await supabase.from("productos").update({ precio_venta: p.precio_antes, precio_antes: null }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/", "layout");
+}
+
+export async function cambiarDestacado(formData: FormData) {
+  await exigirRol(["admin"]);
+  const supabase = await crearClienteServidor();
+  await supabase.from("productos").update({ destacado: formData.get("destacado") === "1" }).eq("id", num(formData.get("id")));
+  revalidatePath("/", "layout");
+}

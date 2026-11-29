@@ -17,8 +17,8 @@ type Base = {
   venta_items: Linea[];
 } | null;
 
-export default function NuevaVenta({ productos, puntos, clientes: clientesIniciales, base, reemplaza }: {
-  productos: P[]; puntos: { id: number; nombre: string }[]; clientes: Cliente[]; base: Base; reemplaza: boolean;
+export default function NuevaVenta({ productos, puntos, clientes: clientesIniciales, base, reemplaza, pedidoWeb = null }: {
+  productos: P[]; puntos: { id: number; nombre: string }[]; clientes: Cliente[]; base: Base; reemplaza: boolean; pedidoWeb?: number | null;
 }) {
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
@@ -41,6 +41,7 @@ export default function NuevaVenta({ productos, puntos, clientes: clientesInicia
   const [buscarCliente, setBuscarCliente] = useState("");
   const [notas, setNotas] = useState(base ? (reemplaza ? `Corrige la venta #${base.id}` : base.notas ?? "") : "");
   const [estado, setEstado] = useState("entregada");
+  const [pedidoId, setPedidoId] = useState<number | null>(pedidoWeb);
   const [recibido, setRecibido] = useState("");
   const [error, setError] = useState("");
   const [ventaId, setVentaId] = useState<number | null>(null);
@@ -89,9 +90,11 @@ export default function NuevaVenta({ productos, puntos, clientes: clientesInicia
         items: lineas, canal, metodo_pago: pago, punto_entrega_id: punto ? Number(punto) : null,
         cliente_nombre: cliente, cliente_telefono: telefono, notas, estado, cliente_id: idCliente,
         reemplaza_venta_id: reemplaza && base ? base.id : null,
+        pedido_web_id: pedidoId,
       });
       if (r.error) return setError(r.error);
       setVentaId(r.id ?? null);
+      setPedidoId(null);
       router.refresh();
     });
   };
@@ -126,7 +129,7 @@ export default function NuevaVenta({ productos, puntos, clientes: clientesInicia
       </div>
       {base && (
         <Aviso tono={reemplaza ? "ambar" : "info"}>
-          {reemplaza ? <>Estás <b>volviendo a registrar la venta #{base.id}</b> (anulada). Corrige lo necesario y guarda.</> : <>Productos cargados desde la venta #{base.id}.</>}
+          {pedidoWeb ? <>Productos cargados desde el <b>pedido web W-{base.id}</b>. Al registrar, el pedido queda como vendido.</> : reemplaza ? <>Estás <b>volviendo a registrar la venta #{base.id}</b> (anulada). Corrige lo necesario y guarda.</> : <>Productos cargados desde la venta #{base.id}.</>}
           {sinStock > 0 && <> {sinStock} producto(s) no se cargaron porque ya no tienen stock.</>}
         </Aviso>
       )}

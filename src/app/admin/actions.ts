@@ -91,6 +91,7 @@ export async function registrarVenta(datos: {
   estado: string;
   cliente_id?: number | null;
   reemplaza_venta_id?: number | null;
+  pedido_web_id?: number | null;
 }): Promise<{ error?: string; id?: number }> {
   try { await exigirRol(["admin", "vendedor"]); } catch (e) { return { error: (e as Error).message }; }
   const supabase = await crearClienteServidor();
@@ -108,6 +109,12 @@ export async function registrarVenta(datos: {
   if (error) return { error: error.message };
   if (datos.reemplaza_venta_id) {
     await supabase.from("ventas").update({ reemplaza_venta_id: datos.reemplaza_venta_id }).eq("id", data as number);
+  }
+  if (datos.pedido_web_id) {
+    const { data: { user } } = await supabase.auth.getUser();
+    await supabase.from("pedidos_web")
+      .update({ estado: "convertido", venta_id: data as number, atendido_por: user?.id, actualizado_en: new Date().toISOString() })
+      .eq("id", datos.pedido_web_id);
   }
   revalidatePath("/");
   revalidatePath("/admin", "layout");

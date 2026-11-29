@@ -9,7 +9,7 @@ type Props = {
   menu: GrupoMenu[];
   movil: ItemMenu[];
   usuario: { nombre: string; rol: string; iniciales: string };
-  alertas: { correcciones: number; pendientes: number; stockBajo: number };
+  alertas: { correcciones: number; pendientes: number; stockBajo: number; pedidosWeb: number };
   cerrarSesion: () => Promise<void>;
   children: React.ReactNode;
 };
@@ -29,7 +29,7 @@ export default function Shell({ menu, movil, usuario, alertas, cerrarSesion, chi
 
   const actual = menu.flatMap((g) => g.items.map((i) => ({ ...i, grupo: g.titulo }))).find((i) => activo(i.href, ruta, qs));
   const insignia = (href: string) =>
-    href === "/admin/ventas/correcciones" ? alertas.correcciones : href === "/admin/ventas" ? alertas.pendientes : href === "/admin/reportes?tipo=stock" ? alertas.stockBajo : 0;
+    href === "/admin/ventas/pedidos-web" ? alertas.pedidosWeb : href === "/admin/ventas/correcciones" ? alertas.correcciones : href === "/admin/ventas" ? alertas.pendientes : href === "/admin/reportes?tipo=stock" ? alertas.stockBajo : 0;
 
   const lateral = (
     <div className="flex h-full flex-col">

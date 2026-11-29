@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { soles } from "@/lib/config";
+import { crearPedidoWeb } from "@/app/(tienda)/acciones";
+import { soles, supabaseConfigurado } from "@/lib/config";
+import { crearClienteNavegador } from "@/lib/supabase/client";
 import type { PuntoEntrega } from "@/lib/types";
 
 export type ItemCarrito = { id: number; nombre: string; slug: string; precio: number; imagen: string | null; stock: number; cantidad: number };
@@ -73,20 +75,64 @@ export function CarritoProvider({ children, whatsapp, puntos }: { children: Reac
   );
 }
 
+const BLOQUEANTES = ["Escribe tu nombre", "El carrito está vacío", "Demasiados productos", "ya no están disponibles"];
+
 function Cajon({ whatsapp, puntos, cerrar }: { whatsapp: string; puntos: PuntoEntrega[]; cerrar: () => void }) {
   const { items, cambiar, vaciar, total, unidades } = useCarrito();
   const [nombre, setNombre] = useState("");
+  const [telefono, setTelefono] = useState("");
   const [punto, setPunto] = useState("");
   const [pago, setPago] = useState("Yape");
+  const [notas, setNotas] = useState("");
+  const [cuenta, setCuenta] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+  const [listo, setListo] = useState<{ id: number | null; url: string } | null>(null);
 
-  const mensaje = [
-    "Hola HansTeck 👋, quiero hacer este pedido:",
+  // Si el cliente tiene cuenta, se rellenan sus datos
+  useEffect(() => {
+    if (!supabaseConfigurado) return;
+    const sb = crearClienteNavegador();
+    sb.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      setCuenta(user.email ?? "tu cuenta");
+      const { data } = await sb.from("cuentas_clientes").select("nombre, telefono").eq("id", user.id).maybeSingle();
+      if (data?.nombre) setNombre((n) => n || data.nombre);
+      if (data?.telefono) setTelefono((t) => t || data.telefono);
+    }).catch(() => {});
+  }, []);
+
+  const puntoSel = puntos.find((p) => String(p.id) === punto);
+  const mensaje = (id: number | null) => [
+    `Hola HansTeck 👋, quiero hacer este pedido${id ? ` (*Pedido web W-${id}*)` : ""}:`,
     ...items.map((x) => `• ${x.cantidad} x ${x.nombre} — ${soles(x.cantidad * x.precio)}`),
     `*Total: ${soles(total)}*`,
     nombre && `Nombre: ${nombre}`,
-    punto && `Entrega en: ${punto}`,
+    telefono && `Celular: ${telefono}`,
+    puntoSel && `Entrega en: ${puntoSel.nombre}`,
     `Pago: ${pago}`,
+    notas && `Nota: ${notas}`,
   ].filter(Boolean).join("\n");
+
+  const finalizar = async () => {
+    setError("");
+    if (!nombre.trim()) return setError("Escribe tu nombre para coordinar la entrega.");
+    setEnviando(true);
+    const ventana = window.open("", "_blank");
+    const r = await crearPedidoWeb({
+      items: items.map((x) => ({ producto_id: x.id, cantidad: x.cantidad })),
+      nombre, telefono, punto_entrega_id: puntoSel ? puntoSel.id : null, metodo_pago: pago, notas,
+    }).catch(() => ({ error: "red" } as { id?: number; error?: string }));
+    setEnviando(false);
+    if (r.error && BLOQUEANTES.some((b) => r.error!.includes(b))) {
+      ventana?.close();
+      return setError(r.error);
+    }
+    const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensaje(r.id ?? null))}`;
+    if (ventana) ventana.location.href = url; else window.location.href = url;
+    setListo({ id: r.id ?? null, url });
+    vaciar();
+  };
 
   return (
     <div className="fixed inset-0 z-50">
@@ -96,7 +142,16 @@ function Cajon({ whatsapp, puntos, cerrar }: { whatsapp: string; puntos: PuntoEn
           <h2 className="text-lg font-bold text-slate-900">Tu carrito <span className="text-sm font-normal text-slate-500">({unidades})</span></h2>
           <button onClick={cerrar} className="text-2xl leading-none text-slate-400 hover:text-slate-900" aria-label="Cerrar">×</button>
         </div>
-        {items.length === 0 ? (
+        {listo ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700">✓</span>
+            <p className="text-lg font-bold text-slate-900">{listo.id ? `¡Pedido W-${listo.id} registrado!` : "¡Pedido listo!"}</p>
+            <p className="text-sm text-slate-600">Envía el mensaje de WhatsApp que se abrió para confirmar stock y coordinar la entrega.</p>
+            <a href={listo.url} target="_blank" rel="noopener" className="btn-wsp w-full">Abrir WhatsApp otra vez</a>
+            {cuenta ? <Link href="/cuenta" onClick={cerrar} className="text-sm font-medium text-marca">Ver mis pedidos</Link>
+              : <Link href="/cuenta/ingresar" onClick={cerrar} className="text-sm text-slate-500 underline">Crea tu cuenta para seguir tus pedidos</Link>}
+          </div>
+        ) : items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
             <p className="text-slate-500">Tu carrito está vacío.</p>
             <Link href="/tienda" onClick={cerrar} className="rounded-md bg-navy px-5 py-2.5 text-sm font-semibold text-white">Ver productos</Link>
@@ -125,12 +180,18 @@ function Cajon({ whatsapp, puntos, cerrar }: { whatsapp: string; puntos: PuntoEn
                 </li>
               ))}
             </ul>
-            <div className="space-y-3 border-t bg-slate-50 px-5 py-4">
-              <input className="input" placeholder="Tu nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+            <div className="space-y-2.5 border-t bg-slate-50 px-5 py-4">
+              <p className="text-xs text-slate-600">
+                {cuenta ? <>Comprando con tu cuenta <b>{cuenta}</b></> : <>Comprando como invitado · <Link href="/cuenta/ingresar" onClick={cerrar} className="font-semibold text-marca">Ingresar o crear cuenta</Link></>}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <input className="input" placeholder="Tu nombre *" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+                <input className="input" placeholder="Celular" inputMode="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+              </div>
               {puntos.length > 0 && (
                 <select className="input" value={punto} onChange={(e) => setPunto(e.target.value)}>
                   <option value="">Punto de entrega en Huaraz…</option>
-                  {puntos.map((p) => <option key={p.id} value={p.nombre}>{p.nombre}{p.referencia ? ` · ${p.referencia}` : ""}</option>)}
+                  {puntos.map((p) => <option key={p.id} value={p.id}>{p.nombre}{p.referencia ? ` · ${p.referencia}` : ""}</option>)}
                 </select>
               )}
               <div className="grid grid-cols-3 gap-1.5 text-xs font-semibold">
@@ -138,10 +199,12 @@ function Cajon({ whatsapp, puntos, cerrar }: { whatsapp: string; puntos: PuntoEn
                   <button key={m} onClick={() => setPago(m)} className={`rounded-md border py-2 ${pago === m ? "border-navy bg-navy text-white" : "border-slate-300 bg-white text-slate-700"}`}>{m}</button>
                 ))}
               </div>
+              <input className="input" placeholder="Nota (opcional): color, hora de entrega…" value={notas} onChange={(e) => setNotas(e.target.value)} />
+              {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
               <div className="flex items-end justify-between pt-1"><span className="text-sm text-slate-600">Total</span><span className="text-2xl font-bold text-slate-900">{soles(total)}</span></div>
-              <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noopener" className="flex w-full items-center justify-center gap-2 rounded-md bg-[#25D366] py-3.5 text-base font-bold text-white hover:bg-[#1da851]">
-                Finalizar pedido por WhatsApp
-              </a>
+              <button onClick={finalizar} disabled={enviando} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#25D366] py-3.5 text-base font-bold text-white hover:bg-[#1da851] disabled:opacity-60">
+                {enviando ? "Registrando pedido…" : "Finalizar pedido por WhatsApp"}
+              </button>
               <p className="text-center text-xs text-slate-500">Confirmamos stock y coordinamos la entrega. Pagas al recibir.</p>
               <button onClick={vaciar} className="w-full text-xs text-slate-400 underline">Vaciar carrito</button>
             </div>

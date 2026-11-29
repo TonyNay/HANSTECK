@@ -54,6 +54,21 @@ const SECCIONES: Seccion[] = [
     "Sedes / puntos de entrega, clientes, proveedores y gastos se administran desde el menú Administración.",
     "Los gastos (publicidad, pasajes, empaques) se restan de la utilidad neta del panel y del reporte de ventas.",
   ] },
+  { id: "productos-web", titulo: "10. Subir productos nuevos a la tienda", roles: ["admin", "almacen"], enlace: "/admin/productos/nuevo", pasos: [
+    "Ve a Inventario → Stock de productos y toca + Nuevo producto.",
+    "Escribe nombre, marca, categoría, precio, stock, características y garantía. Sube una foto (cuadrada y con fondo claro se ve mejor).",
+    "Deja marcado Activo: el producto aparece en la tienda en menos de un minuto. Desmárcalo para ocultarlo sin borrarlo.",
+  ], consejo: "Si el producto llega por compra, regístralo primero aquí con stock 0 y luego haz la compra: el stock sube solo." },
+  { id: "promociones", titulo: "11. Promociones y destacados", roles: ["admin"], enlace: "/admin/inventario/promociones", pasos: [
+    "Ve a Inventario → Promociones y destacados.",
+    "Para una oferta escribe el precio rebajado y toca Poner oferta: en la tienda sale el precio anterior tachado y el % de descuento.",
+    "Toca Destacar para que el producto salga en el carrusel grande de la portada. Quitar oferta devuelve el precio normal.",
+  ] },
+  { id: "pedidos-web", titulo: "12. Pedidos de la tienda web", roles: ["admin", "vendedor"], enlace: "/admin/ventas/pedidos-web", pasos: [
+    "Cada compra de la web (con cuenta o como invitado) llega aquí como Nuevo y también por WhatsApp con su número W-…",
+    "Escribe al cliente, confirma stock y punto de entrega, y marca Confirmado.",
+    "Al entregar toca Registrar venta: se abre la venta con los productos cargados. Al guardarla, el stock baja y el pedido queda como vendido.",
+  ], consejo: "Los clientes con cuenta ven el estado de su pedido en Mi cuenta de la tienda." },
 ];
 
 const ROLES: Record<Rol, string> = {

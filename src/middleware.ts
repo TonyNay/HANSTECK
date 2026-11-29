@@ -5,6 +5,7 @@ import { puedeAbrir, type Rol } from "@/lib/permisos";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
+  if (!supabaseConfigurado && !request.nextUrl.pathname.startsWith("/admin")) return response;
   // Sin configuración válida, todo el panel muestra la pantalla de login con el aviso
   if (!supabaseConfigurado) {
     if (request.nextUrl.pathname.startsWith("/admin/login")) return response;
@@ -29,6 +30,8 @@ export async function middleware(request: NextRequest) {
   );
 
   const { data: { user } } = await supabase.auth.getUser();
+  // En la tienda (/cuenta) solo se refresca la sesión del cliente
+  if (!request.nextUrl.pathname.startsWith("/admin")) return response;
   const enLogin = request.nextUrl.pathname.startsWith("/admin/login");
   if (!user && !enLogin) {
     const url = request.nextUrl.clone();
@@ -57,4 +60,4 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/cuenta/:path*"] };

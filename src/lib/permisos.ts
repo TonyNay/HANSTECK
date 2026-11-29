@@ -20,6 +20,7 @@ export const MENU: GrupoMenu[] = [
   {
     titulo: "Ventas", icono: "◈", items: [
       { href: "/admin/ventas/nueva", texto: "Nueva venta", roles: VENTAS },
+      { href: "/admin/ventas/pedidos-web", texto: "Pedidos de la web", roles: VENTAS },
       { href: "/admin/ventas", texto: "Listado de ventas", roles: VENTAS },
       { href: "/admin/ventas/correcciones", texto: "Correcciones", roles: VENTAS },
     ],
@@ -40,6 +41,7 @@ export const MENU: GrupoMenu[] = [
     titulo: "Inventario", icono: "▤", items: [
       { href: "/admin/productos", texto: "Stock de productos", roles: TODOS },
       { href: "/admin/inventario/precios", texto: "Precios", roles: TODOS },
+      { href: "/admin/inventario/promociones", texto: "Promociones y destacados", roles: ADMIN },
       { href: "/admin/inventario/kardex", texto: "Kardex / movimientos", roles: ALMACEN },
       { href: "/admin/inventario/categorias", texto: "Categorías", roles: ALMACEN },
     ],

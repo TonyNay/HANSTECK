@@ -39,7 +39,7 @@ export default function Login() {
           <h1 className="text-2xl font-extrabold text-marca">HansTeck</h1>
           <p className="text-sm text-slate-500">Sistema de ventas</p>
         </div>
-        {inactivo && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Tu usuario está desactivado. Habla con el administrador.</p>}
+        {inactivo && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Tu usuario no está activo en el sistema. Si eres del equipo, pide al administrador que te active. Si eres cliente, entra desde la tienda en Mi cuenta.</p>}
         {problema && (
           <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
             {problema === "sin-configurar" ? "Falta configurar Supabase en Vercel (Settings → Environment Variables)." : problema}

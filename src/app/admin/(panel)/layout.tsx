@@ -24,10 +24,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   const perfil = await obtenerPerfil();
   const supabase = await crearClienteServidor();
-  const [corr, pend, prods] = await Promise.all([
+  const [corr, pend, prods, web] = await Promise.all([
     supabase.from("ventas").select("id", { count: "exact", head: true }).not("solicitud_correccion", "is", null).neq("estado", "anulada"),
     supabase.from("ventas").select("id", { count: "exact", head: true }).eq("estado", "pendiente"),
     supabase.from("productos").select("stock, stock_minimo").eq("activo", true),
+    supabase.from("pedidos_web").select("id", { count: "exact", head: true }).eq("estado", "nuevo"),
   ]);
 
   const menu = MENU.map((g) => ({ ...g, items: g.items.filter((i) => i.roles.includes(perfil.rol)) })).filter((g) => g.items.length > 0);
@@ -44,6 +45,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           correcciones: corr.count ?? 0,
           pendientes: pend.count ?? 0,
           stockBajo: (prods.data ?? []).filter((p) => p.stock <= p.stock_minimo).length,
+          pedidosWeb: web.count ?? 0,
         }}
         cerrarSesion={cerrarSesion}
       >

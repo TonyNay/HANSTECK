@@ -19,7 +19,7 @@ export default async function Usuarios() {
     <div className="space-y-4">
       <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Usuarios y roles</h1>
       <div className="tarjeta space-y-1 text-sm text-slate-600">
-        <p><b>Para agregar un usuario:</b> en Supabase ve a Authentication → Users → Add user → Create new user (marca <i>Auto Confirm User</i>). Aparecerá aquí como Vendedor y le asignas el rol.</p>
+        <p><b>Para agregar un usuario:</b> en Supabase ve a Authentication → Users → Add user → Create new user (marca <i>Auto Confirm User</i>). Aparecerá aquí <b>inactivo</b>: elige su rol, marca <i>Activo</i> y guarda. Los clientes que se registran en la tienda no aparecen aquí y no pueden entrar al sistema.</p>
         <ul className="list-disc pl-5 text-xs">
           {(Object.keys(QUE_PUEDE) as Rol[]).map((r) => <li key={r}><b>{NOMBRE_ROL[r]}:</b> {QUE_PUEDE[r]}</li>)}
         </ul>
