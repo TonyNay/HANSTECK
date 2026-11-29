@@ -3,12 +3,14 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { registrarVenta } from "../../../actions";
+import { crearClienteRapido } from "../../../acciones-gestion";
 import { CANALES, METODOS_PAGO, soles } from "@/lib/config";
 
-type P = { id: number; nombre: string; precio_venta: number; stock: number };
+type P = { id: number; nombre: string; precio_venta: number; stock: number; codigo_barra?: string | null };
+type Cliente = { id: number; nombre: string; telefono: string | null; documento: string | null };
 type Linea = { producto_id: number; cantidad: number; precio_unitario: number };
 
-export default function NuevaVenta({ productos, puntos }: { productos: P[]; puntos: { id: number; nombre: string }[] }) {
+export default function NuevaVenta({ productos, puntos, clientes: clientesIniciales = [] }: { productos: P[]; puntos: { id: number; nombre: string }[]; clientes?: Cliente[] }) {
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
   const [lineas, setLineas] = useState<Linea[]>([]);
@@ -21,11 +23,39 @@ export default function NuevaVenta({ productos, puntos }: { productos: P[]; punt
   const [notas, setNotas] = useState("");
   const [estado, setEstado] = useState("entregada");
   const [error, setError] = useState("");
+  const [clientes, setClientes] = useState<Cliente[]>(clientesIniciales);
+  const [clienteId, setClienteId] = useState<number | null>(null);
+  const [buscarCliente, setBuscarCliente] = useState("");
+  const [documento, setDocumento] = useState("");
+  const [guardarCliente, setGuardarCliente] = useState(false);
+  const [ventaId, setVentaId] = useState<number | null>(null);
+
+  const clienteSel = clientes.find((c) => c.id === clienteId);
+  const qc = buscarCliente.trim().toLowerCase();
+  const clientesSugeridos = qc && !clienteSel
+    ? clientes.filter((c) => c.nombre.toLowerCase().includes(qc) || (c.documento ?? "").includes(qc) || (c.telefono ?? "").includes(qc)).slice(0, 5)
+    : [];
+  const elegirCliente = (c: Cliente) => {
+    setClienteId(c.id); setCliente(c.nombre); setTelefono(c.telefono ?? ""); setBuscarCliente("");
+  };
 
   const total = lineas.reduce((s, l) => s + l.cantidad * l.precio_unitario, 0);
   const sugeridos = buscar.trim()
-    ? productos.filter((p) => p.nombre.toLowerCase().includes(buscar.toLowerCase()) && !lineas.some((l) => l.producto_id === p.id)).slice(0, 6)
+    ? productos.filter((p) => (p.nombre.toLowerCase().includes(buscar.toLowerCase()) || p.codigo_barra === buscar.trim()) && !lineas.some((l) => l.producto_id === p.id)).slice(0, 6)
     : [];
+  // Lector de código de barras: escribe el código y presiona Enter
+  const alPresionarEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const codigo = buscar.trim();
+    const exacto = productos.find((p) => p.codigo_barra && p.codigo_barra === codigo);
+    const yaEsta = exacto && lineas.findIndex((l) => l.producto_id === exacto.id);
+    if (exacto && yaEsta !== undefined && yaEsta >= 0) {
+      editar(yaEsta, { cantidad: Math.min(exacto.stock, lineas[yaEsta].cantidad + 1) });
+      setBuscar("");
+    } else if (exacto) agregar(exacto);
+    else if (sugeridos[0]) agregar(sugeridos[0]);
+  };
 
   const agregar = (p: P) => {
     setLineas((ls) => [...ls, { producto_id: p.id, cantidad: 1, precio_unitario: Number(p.precio_venta) }]);
@@ -37,14 +67,36 @@ export default function NuevaVenta({ productos, puntos }: { productos: P[]; punt
     setError("");
     if (lineas.length === 0) return setError("Agrega al menos un producto");
     iniciar(async () => {
+      let idCliente = clienteId;
+      if (!idCliente && guardarCliente && cliente.trim()) {
+        const c = await crearClienteRapido(cliente, telefono, documento);
+        if (c.error) return setError("No se pudo guardar el cliente: " + c.error);
+        if (c.cliente) { idCliente = c.cliente.id; setClientes((xs) => [...xs, c.cliente as Cliente]); }
+      }
       const r = await registrarVenta({
         items: lineas, canal, metodo_pago: pago, punto_entrega_id: punto ? Number(punto) : null,
-        cliente_nombre: cliente, cliente_telefono: telefono, notas, estado,
+        cliente_nombre: cliente, cliente_telefono: telefono, notas, estado, cliente_id: idCliente,
       });
       if (r.error) return setError(r.error);
-      router.push("/admin/ventas");
+      setVentaId(r.id ?? null);
+      router.refresh();
     });
   };
+
+  if (ventaId) {
+    return (
+      <div className="tarjeta mx-auto max-w-md space-y-3 text-center">
+        <p className="text-4xl">✅</p>
+        <h1 className="text-xl font-bold">Venta #{ventaId} registrada</h1>
+        <p className="text-sm text-gray-500">{soles(total)} · el stock ya se descontó</p>
+        <a href={`/admin/ticket/${ventaId}`} className="btn-primario w-full">🧾 Ver / imprimir ticket</a>
+        <button className="btn-secundario w-full" onClick={() => {
+          setVentaId(null); setLineas([]); setCliente(""); setTelefono(""); setNotas(""); setClienteId(null); setDocumento(""); setGuardarCliente(false);
+        }}>➕ Nueva venta</button>
+        <a href="/admin/ventas" className="block text-sm text-gray-500 underline">Ir al listado de ventas</a>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-xl space-y-4">
@@ -52,7 +104,7 @@ export default function NuevaVenta({ productos, puntos }: { productos: P[]; punt
 
       <section className="tarjeta space-y-3">
         <div className="relative">
-          <input className="input" placeholder="Buscar producto para agregar…" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+          <input className="input" placeholder="Buscar producto o escanear código de barras…" value={buscar} onChange={(e) => setBuscar(e.target.value)} onKeyDown={alPresionarEnter} autoFocus />
           {sugeridos.length > 0 && (
             <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border bg-white shadow-lg">
               {sugeridos.map((p) => (
@@ -91,8 +143,37 @@ export default function NuevaVenta({ productos, puntos }: { productos: P[]; punt
             {puntos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
           </select>
         </label>
-        <input className="input" placeholder="Cliente (opcional)" value={cliente} onChange={(e) => setCliente(e.target.value)} />
-        <input className="input" placeholder="Celular (opcional)" value={telefono} onChange={(e) => setTelefono(e.target.value)} inputMode="tel" />
+        <div className="relative col-span-2 space-y-2">
+          <span className="text-xs font-medium text-gray-600">Cliente (opcional)</span>
+          {clienteSel ? (
+            <div className="flex items-center justify-between rounded-lg border border-marca bg-marca/5 px-3 py-2 text-sm">
+              <span><b>{clienteSel.nombre}</b> {clienteSel.telefono && `· ${clienteSel.telefono}`}</span>
+              <button className="text-xs text-gray-500 underline" onClick={() => { setClienteId(null); setCliente(""); setTelefono(""); }}>cambiar</button>
+            </div>
+          ) : (
+            <>
+              <input className="input" placeholder="Buscar cliente guardado (nombre, DNI o celular)…" value={buscarCliente} onChange={(e) => setBuscarCliente(e.target.value)} />
+              {clientesSugeridos.length > 0 && (
+                <ul className="absolute z-10 w-full overflow-hidden rounded-lg border bg-white shadow-lg">
+                  {clientesSugeridos.map((c) => (
+                    <li key={c.id}><button className="w-full px-3 py-2 text-left text-sm hover:bg-gray-50" onClick={() => elegirCliente(c)}>
+                      {c.nombre} <span className="text-gray-500">{c.documento ?? ""} {c.telefono ?? ""}</span></button></li>
+                  ))}
+                </ul>
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                <input className="input" placeholder="…o escribe el nombre" value={cliente} onChange={(e) => setCliente(e.target.value)} />
+                <input className="input" placeholder="Celular" value={telefono} onChange={(e) => setTelefono(e.target.value)} inputMode="tel" />
+              </div>
+              {cliente.trim() && (
+                <label className="flex items-center gap-2 text-xs text-gray-600">
+                  <input type="checkbox" checked={guardarCliente} onChange={(e) => setGuardarCliente(e.target.checked)} /> Guardar en mis clientes
+                  {guardarCliente && <input className="input ml-2 py-1 text-xs" placeholder="DNI (opcional)" value={documento} onChange={(e) => setDocumento(e.target.value)} />}
+                </label>
+              )}
+            </>
+          )}
+        </div>
         <input className="input col-span-2" placeholder="Notas" value={notas} onChange={(e) => setNotas(e.target.value)} />
         <div className="col-span-2 flex gap-2 text-sm">
           {["entregada", "pendiente"].map((e) => (

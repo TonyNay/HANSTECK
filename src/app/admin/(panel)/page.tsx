@@ -2,10 +2,15 @@ import Link from "next/link";
 import { soles } from "@/lib/config";
 import { hoyLima, inicioDia, inicioMes } from "@/lib/fechas";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { puede, PUEDE } from "@/lib/permisos";
+import { obtenerPerfil } from "@/lib/sesion";
 
 type VentaResumen = { fecha: string; total: number; ganancia: number; canal: string; estado: string };
 
-export default async function Resumen() {
+export default async function Resumen({ searchParams }: { searchParams: Promise<{ sin_permiso?: string }> }) {
+  const { sin_permiso } = await searchParams;
+  const perfil = await obtenerPerfil();
+  const verGanancias = puede(perfil.rol, PUEDE.verGanancias);
   const supabase = await crearClienteServidor();
   const hoy = hoyLima();
   const mes = inicioMes(hoy);
@@ -32,6 +37,7 @@ export default async function Resumen() {
 
   return (
     <div className="space-y-6">
+      {sin_permiso && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Tu usuario no tiene permiso para esa sección. Pídele al administrador que cambie tu rol.</p>}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Resumen</h1>
         <Link href="/admin/ventas/nueva" className="btn-primario">➕ Registrar venta</Link>
@@ -40,8 +46,16 @@ export default async function Resumen() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi titulo="Vendido hoy" valor={soles(suma(deHoy, "total"))} nota={`${deHoy.length} ventas`} />
         <Kpi titulo="Vendido este mes" valor={soles(suma(ventas, "total"))} nota={`${ventas.length} ventas`} />
-        <Kpi titulo="Ganancia neta del mes" valor={soles(gananciaMes - gastos)} nota={`${soles(gananciaMes)} bruta − ${soles(gastos)} gastos`} destacado />
-        <Kpi titulo="Inventario (a costo)" valor={soles(inventario)} nota={`${prods.length} productos`} />
+        {verGanancias ? (
+          <Kpi titulo="Ganancia neta del mes" valor={soles(gananciaMes - gastos)} nota={`${soles(gananciaMes)} bruta − ${soles(gastos)} gastos`} destacado />
+        ) : (
+          <Kpi titulo="Pedidos por entregar" valor={String(pendientes)} destacado />
+        )}
+        {puede(perfil.rol, PUEDE.verCostos) ? (
+          <Kpi titulo="Inventario (a costo)" valor={soles(inventario)} nota={`${prods.length} productos`} />
+        ) : (
+          <Kpi titulo="Productos con stock bajo" valor={String(stockBajo.length)} nota={`de ${prods.length} productos`} />
+        )}
       </div>
 
       {pendientes > 0 && (
@@ -66,7 +80,7 @@ export default async function Resumen() {
           {(top.data ?? []).length === 0 ? <p className="text-sm text-gray-500">Aún no hay ventas.</p> : (
             <ul className="space-y-1 text-sm">
               {(top.data ?? []).map((p) => (
-                <li key={p.nombre} className="flex justify-between"><span>{p.nombre}</span><span>{p.unidades} u · {soles(p.ganancia)}</span></li>
+                <li key={p.nombre} className="flex justify-between"><span>{p.nombre}</span><span>{p.unidades} u{verGanancias && ` · ${soles(p.ganancia)}`}</span></li>
               ))}
             </ul>
           )}

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { crearClienteServidor } from "@/lib/supabase/server";
+import { PUEDE } from "@/lib/permisos";
+import { exigirRol } from "@/lib/sesion";
 
 const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : Number(v));
 const txt = (v: FormDataEntryValue | null) => (typeof v === "string" && v.trim() ? v.trim() : null);
@@ -17,6 +19,7 @@ export async function cerrarSesion() {
 }
 
 export async function guardarProducto(formData: FormData) {
+  await exigirRol(PUEDE.editarProductos);
   const supabase = await crearClienteServidor();
   const id = num(formData.get("id"));
   const nombre = String(formData.get("nombre") ?? "").trim();
@@ -44,6 +47,8 @@ export async function guardarProducto(formData: FormData) {
     activo: formData.get("activo") === "on",
     destacado: formData.get("destacado") === "on",
     imagen_url,
+    ...(formData.has("codigo_barra") ? { codigo_barra: txt(formData.get("codigo_barra")) } : {}),
+    ...(formData.has("proveedor_id") ? { proveedor_id: num(formData.get("proveedor_id")) } : {}),
   };
 
   if (id) {
@@ -63,6 +68,7 @@ export async function guardarProducto(formData: FormData) {
 }
 
 export async function ajustarStock(formData: FormData) {
+  await exigirRol(PUEDE.editarProductos);
   const supabase = await crearClienteServidor();
   const id = num(formData.get("id"));
   const stock = num(formData.get("stock"));
@@ -83,7 +89,9 @@ export async function registrarVenta(datos: {
   cliente_telefono: string;
   notas: string;
   estado: string;
+  cliente_id?: number | null;
 }): Promise<{ error?: string; id?: number }> {
+  try { await exigirRol(["admin", "vendedor"]); } catch (e) { return { error: (e as Error).message }; }
   const supabase = await crearClienteServidor();
   const { data, error } = await supabase.rpc("registrar_venta", {
     items: datos.items,
@@ -94,6 +102,7 @@ export async function registrarVenta(datos: {
     p_cliente_telefono: datos.cliente_telefono || null,
     p_notas: datos.notas || null,
     p_estado: datos.estado,
+    ...(datos.cliente_id ? { p_cliente_id: datos.cliente_id } : {}),
   });
   if (error) return { error: error.message };
   revalidatePath("/");
@@ -102,12 +111,14 @@ export async function registrarVenta(datos: {
 }
 
 export async function marcarEntregada(formData: FormData) {
+  await exigirRol(["admin", "vendedor"]);
   const supabase = await crearClienteServidor();
   await supabase.from("ventas").update({ estado: "entregada" }).eq("id", num(formData.get("id")));
   revalidatePath("/admin", "layout");
 }
 
 export async function anularVenta(formData: FormData) {
+  await exigirRol(PUEDE.anularVentas);
   const supabase = await crearClienteServidor();
   await supabase.rpc("anular_venta", { p_venta_id: num(formData.get("id")) });
   revalidatePath("/");
@@ -115,6 +126,7 @@ export async function anularVenta(formData: FormData) {
 }
 
 export async function registrarCompra(formData: FormData) {
+  await exigirRol(["admin", "almacen"]);
   const supabase = await crearClienteServidor();
   const { error } = await supabase.from("compras").insert({
     proveedor: txt(formData.get("proveedor")),
@@ -129,6 +141,7 @@ export async function registrarCompra(formData: FormData) {
 }
 
 export async function registrarGasto(formData: FormData) {
+  await exigirRol(["admin"]);
   const supabase = await crearClienteServidor();
   const { error } = await supabase.from("gastos").insert({
     fecha: txt(formData.get("fecha")) ?? undefined,
@@ -141,6 +154,7 @@ export async function registrarGasto(formData: FormData) {
 }
 
 export async function eliminarGasto(formData: FormData) {
+  await exigirRol(["admin"]);
   const supabase = await crearClienteServidor();
   await supabase.from("gastos").delete().eq("id", num(formData.get("id")));
   revalidatePath("/admin", "layout");

@@ -1,0 +1,148 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { crearClienteServidor } from "@/lib/supabase/server";
+import type { Rol } from "@/lib/permisos";
+import { exigirRol } from "@/lib/sesion";
+
+const num = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : Number(v));
+const txt = (v: FormDataEntryValue | null) => (typeof v === "string" && v.trim() ? v.trim() : null);
+
+// ---------- Clientes y proveedores ----------
+type Directorio = "clientes" | "proveedores";
+const ROLES_DIRECTORIO: Record<Directorio, Rol[]> = {
+  clientes: ["admin", "vendedor"],
+  proveedores: ["admin", "almacen"],
+};
+
+export async function guardarContacto(tabla: Directorio, formData: FormData) {
+  await exigirRol(ROLES_DIRECTORIO[tabla]);
+  const supabase = await crearClienteServidor();
+  const id = num(formData.get("id"));
+  const nombre = txt(formData.get("nombre"));
+  if (!nombre) throw new Error("El nombre es obligatorio");
+  const datos: Record<string, string | null> = {
+    nombre,
+    telefono: txt(formData.get("telefono")),
+    email: txt(formData.get("email")),
+    direccion: txt(formData.get("direccion")),
+    [tabla === "clientes" ? "documento" : "ruc"]: txt(formData.get("documento")),
+  };
+  const { error } = id
+    ? await supabase.from(tabla).update(datos).eq("id", id)
+    : await supabase.from(tabla).insert(datos);
+  if (error) throw new Error(error.message);
+  revalidatePath(`/admin/${tabla}`);
+  redirect(`/admin/${tabla}`);
+}
+
+export async function cambiarEstadoContacto(tabla: Directorio, formData: FormData) {
+  await exigirRol(ROLES_DIRECTORIO[tabla]);
+  const supabase = await crearClienteServidor();
+  await supabase.from(tabla).update({ activo: formData.get("activo") === "true" }).eq("id", num(formData.get("id")));
+  revalidatePath(`/admin/${tabla}`);
+}
+
+/** Crea un cliente rápido desde la pantalla de venta. */
+export async function crearClienteRapido(nombre: string, telefono: string, documento: string) {
+  await exigirRol(["admin", "vendedor"]);
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase
+    .from("clientes")
+    .insert({ nombre: nombre.trim(), telefono: telefono.trim() || null, documento: documento.trim() || null })
+    .select("id, nombre, telefono, documento")
+    .single();
+  if (error) return { error: error.message };
+  return { cliente: data };
+}
+
+// ---------- Órdenes de compra ----------
+export type ItemOrden = { producto_id: number; cantidad: number; costo_unitario: number };
+
+export async function crearOrden(datos: { proveedor_id: number | null; notas: string; items: ItemOrden[]; recibida: boolean }) {
+  try { await exigirRol(["admin", "almacen"]); } catch (e) { return { error: (e as Error).message }; }
+  if (datos.items.length === 0) return { error: "Agrega al menos un producto" };
+  const supabase = await crearClienteServidor();
+  const total = datos.items.reduce((s, i) => s + i.cantidad * i.costo_unitario, 0);
+  const { data: orden, error } = await supabase
+    .from("ordenes_compra")
+    .insert({ proveedor_id: datos.proveedor_id, notas: datos.notas || null, total })
+    .select("id")
+    .single();
+  if (error) return { error: error.message };
+  const { error: e2 } = await supabase.from("orden_compra_items").insert(datos.items.map((i) => ({ ...i, orden_id: orden.id })));
+  if (e2) {
+    await supabase.from("ordenes_compra").delete().eq("id", orden.id);
+    return { error: e2.message };
+  }
+  if (datos.recibida) {
+    const { error: e3 } = await supabase.rpc("recibir_orden", { p_orden_id: orden.id });
+    if (e3) return { error: e3.message };
+  }
+  revalidatePath("/admin", "layout");
+  revalidatePath("/");
+  return { id: orden.id as number };
+}
+
+export async function recibirOrden(formData: FormData) {
+  await exigirRol(["admin", "almacen"]);
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("recibir_orden", { p_orden_id: num(formData.get("id")) });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin", "layout");
+  revalidatePath("/");
+}
+
+export async function anularOrden(formData: FormData) {
+  await exigirRol(["admin", "almacen"]);
+  const supabase = await crearClienteServidor();
+  await supabase.from("ordenes_compra").update({ estado: "anulada" }).eq("id", num(formData.get("id"))).eq("estado", "solicitada");
+  revalidatePath("/admin/compras");
+}
+
+// ---------- Caja ----------
+export async function abrirTurno(formData: FormData) {
+  await exigirRol(["admin", "vendedor"]);
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("turnos_caja").insert({ monto_inicial: num(formData.get("monto_inicial")) ?? 0 });
+  if (error) throw new Error(error.code === "23505" ? "Ya tienes una caja abierta" : error.message);
+  revalidatePath("/admin/caja");
+}
+
+export async function movimientoCaja(formData: FormData) {
+  await exigirRol(["admin", "vendedor"]);
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("movimientos_caja").insert({
+    turno_id: num(formData.get("turno_id")),
+    tipo: formData.get("tipo") === "ingreso" ? "ingreso" : "egreso",
+    monto: num(formData.get("monto")),
+    descripcion: txt(formData.get("descripcion")) ?? "Sin detalle",
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/caja");
+}
+
+export async function cerrarTurno(formData: FormData) {
+  await exigirRol(["admin", "vendedor"]);
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("cerrar_turno", {
+    p_turno_id: num(formData.get("turno_id")),
+    p_monto_real: num(formData.get("monto_real")) ?? 0,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/caja");
+}
+
+// ---------- Usuarios ----------
+export async function actualizarPerfil(formData: FormData) {
+  const yo = await exigirRol(["admin"]);
+  const supabase = await crearClienteServidor();
+  const id = String(formData.get("id"));
+  const rol = String(formData.get("rol")) as Rol;
+  const activo = formData.get("activo") === "on";
+  if (id === yo.id && (rol !== "admin" || !activo)) throw new Error("No puedes quitarte a ti mismo el rol de administrador");
+  const { error } = await supabase.from("perfiles").update({ nombre: txt(formData.get("nombre")), rol, activo }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/usuarios");
+}

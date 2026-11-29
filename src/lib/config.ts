@@ -4,6 +4,8 @@ export const NEGOCIO = {
   lema: "Accesorios de tecnología con entrega en Huaraz",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "51999999999",
   facebook: "https://www.facebook.com/",
+  // Texto al pie del ticket de venta (cámbialo según tu política)
+  pieTicket: "Garantía de 7 días presentando este ticket.",
 };
 
 
@@ -12,7 +14,7 @@ export const soles = (n: number) =>
   "S/ " + Number(n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const CANALES = ["whatsapp", "facebook", "marketplace", "web", "presencial", "otro"] as const;
-export const METODOS_PAGO = ["yape", "plin", "efectivo", "transferencia", "otro"] as const;
+export const METODOS_PAGO = ["yape", "plin", "efectivo", "tarjeta", "transferencia", "otro"] as const;
 export const CATEGORIAS_GASTO = ["publicidad", "transporte", "empaque", "internet/celular", "otros"] as const;
 
 // Limpia errores comunes al pegar variables en Vercel: espacios, comillas

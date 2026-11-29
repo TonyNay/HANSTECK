@@ -1,6 +1,7 @@
 import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigurado } from "@/lib/config";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { puedeAbrir, type Rol } from "@/lib/permisos";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -33,6 +34,25 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     return NextResponse.redirect(url);
+  }
+
+  // Control de acceso por rol (secciones del panel)
+  if (user && !enLogin) {
+    const { data: perfil } = await supabase.from("perfiles").select("rol, activo").eq("id", user.id).maybeSingle();
+    const { error: errPerfil } = perfil ? { error: null } : await supabase.from("perfiles").select("id").limit(1);
+    const sinTabla = errPerfil && (errPerfil.code === "42P01" || errPerfil.code === "PGRST205");
+    if (!perfil && !sinTabla) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin/login";
+      url.search = "?inactivo=1";
+      return NextResponse.redirect(url);
+    }
+    if (perfil && (!perfil.activo || !puedeAbrir(perfil.rol as Rol, request.nextUrl.pathname))) {
+      const url = request.nextUrl.clone();
+      url.pathname = perfil.activo ? "/admin" : "/admin/login";
+      url.search = perfil.activo ? "?sin_permiso=1" : "?inactivo=1";
+      if (url.pathname !== request.nextUrl.pathname) return NextResponse.redirect(url);
+    }
   }
   return response;
 }
