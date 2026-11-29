@@ -24,7 +24,7 @@ Sin Supabase configurado, el catálogo se muestra en **modo demostración** con 
 2. Ve a **SQL Editor → New query**, pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql) y presiona **Run**.
 3. Ve a **Authentication → Users → Add user → Create new user** y crea un usuario para ti y otro para tu socio (correo + contraseña, marca *Auto Confirm User*).
 4. En **Authentication → Sign In / Providers**, desactiva *Allow new users to sign up* para que nadie más pueda registrarse.
-5. En **Project Settings → API** copia la *Project URL* y la *anon public key*.
+5. Toca **Connect** (arriba) y copia `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. (La antigua *anon key* también funciona.)
 
 ### 2. En tu computadora
 ```bash

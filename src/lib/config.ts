@@ -7,7 +7,8 @@ export const NEGOCIO = {
 };
 
 export const supabaseConfigurado = Boolean(
-  process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
 );
 
 export const soles = (n: number) =>
@@ -16,3 +17,8 @@ export const soles = (n: number) =>
 export const CANALES = ["whatsapp", "facebook", "marketplace", "web", "presencial", "otro"] as const;
 export const METODOS_PAGO = ["yape", "plin", "efectivo", "transferencia", "otro"] as const;
 export const CATEGORIAS_GASTO = ["publicidad", "transporte", "empaque", "internet/celular", "otros"] as const;
+
+// Supabase ahora la llama "publishable key"; antes "anon key". Aceptamos ambas.
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+export const SUPABASE_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";

@@ -1,4 +1,5 @@
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/config";
 import { createBrowserClient } from "@supabase/ssr";
 
 export const crearClienteNavegador = () =>
-  createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+  createBrowserClient(SUPABASE_URL, SUPABASE_KEY);
