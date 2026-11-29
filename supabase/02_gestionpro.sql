@@ -376,10 +376,12 @@ grant select, insert, update, delete on all tables in schema public to authentic
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on all functions in schema public to authenticated;
 revoke execute on function registrar_venta(jsonb, canal_venta, metodo_pago, bigint, text, text, text, estado_venta, bigint) from anon, public;
-revoke execute on function anular_venta(bigint), recibir_orden(bigint), cerrar_turno(bigint, numeric), resumen_turno(bigint) from anon, public;
+revoke execute on function recibir_orden(bigint), cerrar_turno(bigint, numeric), resumen_turno(bigint) from anon, public;
+do $$ begin revoke execute on function anular_venta(bigint) from anon, public; exception when undefined_function then null; end $$;
 
 -- Vista de ventas con cliente (reemplaza la anterior, agrega columnas al final)
-create or replace view v_ventas_detalle with (security_invoker = true) as
+drop view if exists v_ventas_detalle;
+create view v_ventas_detalle with (security_invoker = true) as
 select v.id, v.fecha, v.canal, v.metodo_pago, v.estado, v.total, v.cliente_nombre,
        pe.nombre as punto_entrega,
        coalesce(sum(vi.cantidad * (vi.precio_unitario - vi.costo_unitario)), 0) as ganancia,

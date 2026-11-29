@@ -87,7 +87,8 @@ drop policy if exists "equipo historial_precios" on historial_precios;
 create policy "equipo historial_precios" on historial_precios for select to authenticated using (es_equipo());
 
 -- ---------- Vistas de reportes ----------
-create or replace view v_ventas_detalle with (security_invoker = true) as
+drop view if exists v_ventas_detalle;
+create view v_ventas_detalle with (security_invoker = true) as
 select v.id, v.fecha, v.canal, v.metodo_pago, v.estado, v.total, v.cliente_nombre,
        pe.nombre as punto_entrega,
        coalesce(sum(vi.cantidad * (vi.precio_unitario - vi.costo_unitario)), 0) as ganancia,
