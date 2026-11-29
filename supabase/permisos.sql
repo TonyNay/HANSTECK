@@ -13,7 +13,12 @@ grant select (id, nombre, slug, descripcion, marca, categoria_id, precio_venta, 
 -- Equipo (usuarios con login): todo
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
-grant execute on function registrar_venta(jsonb, canal_venta, metodo_pago, bigint, text, text, text, estado_venta) to authenticated;
-grant execute on function anular_venta(bigint) to authenticated;
-revoke execute on function registrar_venta(jsonb, canal_venta, metodo_pago, bigint, text, text, text, estado_venta) from anon, public;
-revoke execute on function anular_venta(bigint) from anon, public;
+-- Funciones de venta (se ignoran si ya fueron reemplazadas por 02/03)
+do $$ begin
+  grant execute on function registrar_venta(jsonb, canal_venta, metodo_pago, bigint, text, text, text, estado_venta) to authenticated;
+  revoke execute on function registrar_venta(jsonb, canal_venta, metodo_pago, bigint, text, text, text, estado_venta) from anon, public;
+exception when undefined_function then null; end $$;
+do $$ begin
+  grant execute on function anular_venta(bigint) to authenticated;
+  revoke execute on function anular_venta(bigint) from anon, public;
+exception when undefined_function then null; end $$;
