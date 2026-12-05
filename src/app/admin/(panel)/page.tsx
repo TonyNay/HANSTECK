@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Aviso, Encabezado, Estado, Kpi, TablaContenedor } from "@/components/admin/ui";
+import { Aviso, Estado, Kpi, TablaContenedor } from "@/components/admin/ui";
 import { soles } from "@/lib/config";
 import { fechaCorta, hoyLima, inicioDia, inicioMes } from "@/lib/fechas";
 import { puede, PUEDE } from "@/lib/permisos";
@@ -55,10 +55,21 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
   return (
     <div>
       {sin_permiso && <Aviso tono="ambar">Tu usuario no tiene permiso para esa sección. Pídele al administrador que revise tu rol.</Aviso>}
-      <Encabezado titulo={`Hola, ${(perfil.nombre ?? "").split(" ")[0] || "equipo"}`} descripcion={new Date().toLocaleDateString("es-PE", { timeZone: "America/Lima", weekday: "long", day: "numeric", month: "long", year: "numeric" })}>
-        <Link href="/admin/ventas/nueva" className="btn-azul">+ Nueva venta</Link>
-        {puede(perfil.rol, ["admin", "almacen"]) && <Link href="/admin/compras/nueva" className="btn-secundario">+ Nuevo pedido</Link>}
-      </Encabezado>
+      <section className="fondo-marca relative mb-5 overflow-hidden rounded-2xl p-5 text-white shadow-xl shadow-navy/20 sm:p-7">
+        <span className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-sky-400/25 blur-3xl" />
+        <span className="pointer-events-none absolute bottom-0 right-0 h-full w-1/2 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.04))] [mask-image:repeating-linear-gradient(90deg,#000_0_1px,transparent_1px_28px)]" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">Panel principal</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Hola, {(perfil.nombre ?? "").split(" ")[0] || "equipo"}</h1>
+            <p className="mt-1 text-sm text-white/60 first-letter:uppercase">{new Date().toLocaleDateString("es-PE", { timeZone: "America/Lima", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/ventas/nueva" className="btn-degradado">+ Nueva venta</Link>
+            {puede(perfil.rol, ["admin", "almacen"]) && <Link href="/admin/compras/nueva" className="inline-flex items-center rounded-md border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20">+ Nuevo pedido</Link>}
+          </div>
+        </div>
+      </section>
 
       {!caja.data && puede(perfil.rol, ["admin", "vendedor"]) && (
         <Aviso tono="info">No tienes la caja abierta. <Link href="/admin/caja" className="font-semibold underline">Abrir mi caja</Link> para controlar el efectivo del día.</Aviso>
@@ -85,7 +96,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
             {dias.map((d, i) => (
               <div key={i} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                 <span className="text-[10px] font-semibold text-slate-600 opacity-0 transition group-hover:opacity-100">{d.total ? Math.round(d.total) : ""}</span>
-                <div className={`w-full rounded-t ${i === 13 ? "bg-marca" : "bg-navy/80"}`} style={{ height: `${Math.max(2, (d.total / maximo) * 100)}%` }} title={`${d.etiqueta}: ${soles(d.total)}`} />
+                <div className={`w-full rounded-t-md ${i === 13 ? "bg-gradient-to-t from-marca to-sky-400" : "bg-gradient-to-t from-navy to-navy-claro"}`} style={{ height: `${Math.max(2, (d.total / maximo) * 100)}%` }} title={`${d.etiqueta}: ${soles(d.total)}`} />
                 <span className="text-[9px] text-slate-400 max-sm:[writing-mode:vertical-rl] max-sm:rotate-180">{d.etiqueta}</span>
               </div>
             ))}

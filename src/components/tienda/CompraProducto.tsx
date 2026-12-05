@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { BotonAgregar, useCarrito, type ItemCarrito } from "./Carrito";
+import { mensajeConsulta } from "./mensajes";
 
-export default function CompraProducto({ producto, consulta }: { producto: Omit<ItemCarrito, "cantidad">; consulta: string }) {
+export default function CompraProducto({ producto, whatsapp, antes = null }: { producto: Omit<ItemCarrito, "cantidad">; whatsapp: string; antes?: number | null }) {
   const [cantidad, setCantidad] = useState(1);
   const { agregar, abrir } = useCarrito();
   return (
@@ -20,13 +21,13 @@ export default function CompraProducto({ producto, consulta }: { producto: Omit<
       )}
       <BotonAgregar producto={producto} cantidad={cantidad} grande />
       {producto.stock > 0 && (
-        <button onClick={() => { agregar(producto, cantidad); abrir(); }} className="w-full rounded-md border-2 border-navy py-3 text-base font-bold text-navy transition hover:bg-navy hover:text-white">
+        <button onClick={() => { agregar(producto, cantidad); abrir(); }} className="w-full rounded-lg border-2 border-navy py-3 text-base font-bold text-navy transition hover:bg-navy hover:text-white">
           Comprar ahora
         </button>
       )}
-      <a href={consulta} target="_blank" rel="noopener" className="flex w-full items-center justify-center gap-2 rounded-md bg-[#25D366] py-3 text-sm font-bold text-white hover:bg-[#1da851]">
+      <button type="button" onClick={() => window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajeConsulta({ origen: window.location.origin, nombre: producto.nombre, slug: producto.slug, precio: producto.precio, antes }))}`, "_blank", "noopener")} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#25D366] py-3 text-sm font-bold text-white hover:bg-[#1da851]">
         Consultar por WhatsApp
-      </a>
+      </button>
     </div>
   );
 }

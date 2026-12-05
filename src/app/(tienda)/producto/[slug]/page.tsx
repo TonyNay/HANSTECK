@@ -12,7 +12,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const { productos } = await cargarCatalogo();
   const p = productos.find((x) => x.slug === slug);
-  return p ? { title: `${p.nombre} | HansTeck`, description: p.descripcion ?? `${p.nombre} con entrega en Huaraz.` } : {};
+  if (!p) return {};
+  const titulo = `${p.nombre} · ${soles(p.precio_venta)}`;
+  const descripcion = `${p.stock > 0 ? "Disponible" : "Agotado"} · Entrega en Huaraz · Paga con Yape, Plin o efectivo. ${p.descripcion ?? ""}`.trim();
+  return {
+    title: `${p.nombre} | HansTeck`,
+    description: descripcion,
+    openGraph: {
+      type: "website", siteName: "HansTeck", locale: "es_PE", title: titulo, description: descripcion, url: `/producto/${p.slug}`,
+      images: [{ url: `/og/producto/${p.slug}`, width: 1200, height: 630, alt: p.nombre }],
+    },
+    twitter: { card: "summary_large_image", title: titulo, description: descripcion },
+  };
 }
 
 export default async function Producto({ params }: { params: Promise<{ slug: string }> }) {
@@ -24,7 +35,6 @@ export default async function Producto({ params }: { params: Promise<{ slug: str
   const desc = descuentoDe(p);
   const caracteristicas = (p.caracteristicas ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
   const relacionados = productos.filter((x) => x.id !== p.id && x.categoria_id === p.categoria_id).slice(0, 4);
-  const consulta = `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(`Hola HansTeck, tengo una consulta sobre: ${p.nombre} (${soles(p.precio_venta)})`)}`;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -44,16 +54,16 @@ export default async function Producto({ params }: { params: Promise<{ slug: str
           <h1 className="mt-2 text-3xl font-black leading-tight tracking-tight text-slate-900 sm:text-4xl">{p.nombre}</h1>
           {p.descripcion && <p className="mt-4 text-base leading-relaxed text-slate-600">{p.descripcion}</p>}
 
-          <div className="mt-6 flex items-baseline gap-3">
-            <span className="text-4xl font-black text-slate-900">{soles(p.precio_venta)}</span>
-            {desc > 0 && <><span className="text-xl text-slate-400 line-through">{soles(p.precio_antes!)}</span><span className="rounded bg-red-50 px-2 py-0.5 text-sm font-bold text-red-600">Ahorras {soles(p.precio_antes! - p.precio_venta)}</span></>}
+          <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="whitespace-nowrap text-3xl font-black text-navy sm:text-4xl">{soles(p.precio_venta)}</span>
+            {desc > 0 && <><span className="whitespace-nowrap text-lg text-slate-400 line-through sm:text-xl">{soles(p.precio_antes!)}</span><span className="whitespace-nowrap rounded bg-red-50 px-2 py-0.5 text-sm font-bold text-red-600">Ahorras {soles(p.precio_antes! - p.precio_venta)}</span></>}
           </div>
           <p className={`mt-2 text-sm font-medium ${p.stock <= 0 ? "text-red-600" : p.stock <= 3 ? "text-amber-600" : "text-emerald-600"}`}>
             {p.stock <= 0 ? "● Agotado por ahora" : p.stock <= 3 ? `● Últimas ${p.stock} unidades` : "● En stock"}
           </p>
 
           <div className="mt-6 max-w-md">
-            <CompraProducto producto={{ id: p.id, nombre: p.nombre, slug: p.slug, precio: Number(p.precio_venta), imagen: p.imagen_url, stock: p.stock }} consulta={consulta} />
+            <CompraProducto producto={{ id: p.id, nombre: p.nombre, slug: p.slug, precio: Number(p.precio_venta), imagen: p.imagen_url, stock: p.stock }} whatsapp={NEGOCIO.whatsapp} antes={p.precio_antes} />
           </div>
 
           <ul className="mt-8 grid gap-3 border-t border-slate-200 pt-6 text-sm sm:grid-cols-3">

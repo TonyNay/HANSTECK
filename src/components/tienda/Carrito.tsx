@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { crearPedidoWeb } from "@/app/(tienda)/acciones";
+import { mensajePedido } from "./mensajes";
 import { soles, supabaseConfigurado } from "@/lib/config";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 import type { PuntoEntrega } from "@/lib/types";
@@ -103,16 +104,11 @@ function Cajon({ whatsapp, puntos, cerrar }: { whatsapp: string; puntos: PuntoEn
   }, []);
 
   const puntoSel = puntos.find((p) => String(p.id) === punto);
-  const mensaje = (id: number | null) => [
-    `Hola HansTeck 👋, quiero hacer este pedido${id ? ` (*Pedido web W-${id}*)` : ""}:`,
-    ...items.map((x) => `• ${x.cantidad} x ${x.nombre} — ${soles(x.cantidad * x.precio)}`),
-    `*Total: ${soles(total)}*`,
-    nombre && `Nombre: ${nombre}`,
-    telefono && `Celular: ${telefono}`,
-    puntoSel && `Entrega en: ${puntoSel.nombre}`,
-    `Pago: ${pago}`,
-    notas && `Nota: ${notas}`,
-  ].filter(Boolean).join("\n");
+  const mensaje = (id: number | null) => mensajePedido({
+    origen: window.location.origin, numero: id,
+    items: items.map((x) => ({ nombre: x.nombre, slug: x.slug, cantidad: x.cantidad, precio: x.precio })),
+    total, nombre: nombre.trim(), telefono: telefono.trim(), punto: puntoSel?.nombre ?? null, pago, notas: notas.trim(),
+  });
 
   const finalizar = async () => {
     setError("");
@@ -138,9 +134,9 @@ function Cajon({ whatsapp, puntos, cerrar }: { whatsapp: string; puntos: PuntoEn
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-black/50" onClick={cerrar} />
       <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b px-5 py-4">
-          <h2 className="text-lg font-bold text-slate-900">Tu carrito <span className="text-sm font-normal text-slate-500">({unidades})</span></h2>
-          <button onClick={cerrar} className="text-2xl leading-none text-slate-400 hover:text-slate-900" aria-label="Cerrar">×</button>
+        <div className="fondo-marca flex items-center justify-between px-5 py-4 text-white">
+          <h2 className="text-lg font-bold">Tu carrito <span className="text-sm font-normal text-sky-200">({unidades})</span></h2>
+          <button onClick={cerrar} className="text-2xl leading-none text-white/60 hover:text-white" aria-label="Cerrar">×</button>
         </div>
         {listo ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
@@ -221,7 +217,7 @@ export function BotonCarrito() {
     <button onClick={abrir} className="relative flex items-center gap-2 rounded-md px-2 py-2 text-slate-800 hover:bg-slate-100" aria-label="Abrir carrito">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" /><circle cx="10" cy="20" r="1.3" /><circle cx="18" cy="20" r="1.3" /></svg>
       <span className="hidden text-sm font-medium sm:inline">Carrito</span>
-      {unidades > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-marca px-1 text-[11px] font-bold text-white">{unidades}</span>}
+      {unidades > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-marca px-1 text-[11px] font-bold text-white">{unidades}</span>}
     </button>
   );
 }
@@ -233,7 +229,7 @@ export function BotonAgregar({ producto, cantidad = 1, grande = false }: { produ
   }
   return (
     <button onClick={(e) => { e.preventDefault(); agregar(producto, cantidad); }}
-      className={`w-full rounded-md bg-navy font-semibold text-white transition hover:bg-marca ${grande ? "py-3.5 text-base" : "py-2 text-sm"}`}>
+      className={`w-full rounded-lg bg-gradient-to-r from-navy via-navy-claro to-marca bg-[length:200%_100%] bg-left font-semibold text-white transition-all duration-300 hover:bg-right hover:shadow-lg hover:shadow-marca/30 ${grande ? "py-3.5 text-base" : "py-2 text-sm"}`}>
       Agregar al carrito
     </button>
   );

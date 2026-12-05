@@ -3,8 +3,8 @@ import Link from "next/link";
 export function Encabezado({ titulo, descripcion, children }: { titulo: string; descripcion?: string; children?: React.ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{titulo}</h1>
+      <div className="border-l-[3px] border-marca pl-3">
+        <h1 className="text-xl font-bold tracking-tight text-navy sm:text-2xl">{titulo}</h1>
         {descripcion && <p className="mt-0.5 text-sm text-slate-500">{descripcion}</p>}
       </div>
       {children && <div className="no-print flex flex-wrap gap-2">{children}</div>}
@@ -15,14 +15,16 @@ export function Encabezado({ titulo, descripcion, children }: { titulo: string; 
 export function Kpi({ titulo, valor, nota, tono = "normal" }: { titulo: string; valor: string; nota?: string; tono?: "normal" | "navy" | "verde" | "rojo" | "ambar" }) {
   const tonos = {
     normal: "bg-white border-slate-200",
-    navy: "bg-navy border-navy text-white",
+    navy: "kpi-navy border-transparent text-white shadow-lg shadow-navy/20",
     verde: "bg-white border-slate-200 [&_.v]:text-emerald-600",
     rojo: "bg-white border-slate-200 [&_.v]:text-red-600",
     ambar: "bg-white border-slate-200 [&_.v]:text-amber-600",
   };
   return (
-    <div className={`rounded-lg border p-4 ${tonos[tono]}`}>
-      <p className={`text-[11px] font-semibold uppercase tracking-widest ${tono === "navy" ? "text-white/60" : "text-slate-400"}`}>{titulo}</p>
+    <div className={`relative overflow-hidden rounded-xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md ${tonos[tono]}`}>
+      <span className={`absolute inset-x-0 top-0 h-0.5 ${tono === "navy" ? "bg-gradient-to-r from-sky-300 to-marca" : tono === "verde" ? "bg-emerald-500" : tono === "rojo" ? "bg-red-500" : tono === "ambar" ? "bg-amber-500" : "bg-gradient-to-r from-marca to-sky-400"}`} />
+      {tono === "navy" && <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-400/20 blur-2xl" />}
+      <p className={`text-[11px] font-semibold uppercase tracking-widest ${tono === "navy" ? "text-sky-200/80" : "text-slate-400"}`}>{titulo}</p>
       <p className="v mt-1.5 text-2xl font-bold tracking-tight">{valor}</p>
       {nota && <p className={`mt-1 text-xs ${tono === "navy" ? "text-white/60" : "text-slate-500"}`}>{nota}</p>}
     </div>
@@ -55,7 +57,7 @@ export function Estado({ valor, texto }: { valor: string; texto?: string }) {
 
 export function TablaContenedor({ children, pie }: { children: React.ReactNode; pie?: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
       <div className="overflow-x-auto">{children}</div>
       {pie && <div className="border-t border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">{pie}</div>}
     </div>

@@ -29,17 +29,17 @@ export default async function LayoutTienda({ children }: { children: React.React
             ["Garantía", "Te respondemos ante cualquier falla de fábrica."],
           ].map(([t, d]) => (
             <div key={t} className="flex gap-3">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-sm text-white">✓</span>
+              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-navy to-marca text-sm text-white shadow-md shadow-marca/25">✓</span>
               <div><p className="font-semibold text-slate-900">{t}</p><p className="text-sm text-slate-600">{d}</p></div>
             </div>
           ))}
         </div>
       </section>
 
-      <footer className="bg-navy-oscuro text-white/70">
+      <footer className="fondo-panel text-white/70">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="text-xl font-black text-white">HANS<span className="text-sky-400">TECK</span></p>
+            <p className="text-xl font-black text-white">HANS<span className="texto-degradado">TECK</span></p>
             <p className="mt-2 text-sm">{NEGOCIO.lema}.</p>
             <p className="mt-1 text-sm">{NEGOCIO.ciudad}, Perú</p>
           </div>

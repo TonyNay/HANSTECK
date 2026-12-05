@@ -25,11 +25,11 @@ export default async function Portada() {
           <Titulo titulo="Compra por categoría" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {cats.map((c) => (
-              <Link key={c.id} href={`/tienda?categoria=${slugCategoria(c.nombre)}`} className="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition hover:border-navy hover:shadow-lg">
+              <Link key={c.id} href={`/tienda?categoria=${slugCategoria(c.nombre)}`} className="group overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-sky-50 transition duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-[0_20px_40px_-20px_rgba(29,111,232,0.45)]">
                 <div className="aspect-square p-5 transition duration-500 group-hover:scale-105"><ImagenProducto p={c.items.find((p) => p.imagen_url) ?? c.items[0]} /></div>
-                <div className="border-t border-slate-200 bg-white px-3 py-3 text-center">
-                  <p className="text-sm font-semibold text-slate-900">{c.nombre}</p>
-                  <p className="text-xs text-slate-500">{c.items.length} producto(s)</p>
+                <div className="fondo-marca px-3 py-3 text-center">
+                  <p className="text-sm font-semibold text-white">{c.nombre}</p>
+                  <p className="text-xs text-sky-200/80">{c.items.length} producto(s)</p>
                 </div>
               </Link>
             ))}
@@ -38,7 +38,7 @@ export default async function Portada() {
       )}
 
       {ofertas.length > 0 && (
-        <section className="bg-slate-50 py-12">
+        <section className="bg-gradient-to-b from-sky-50/70 to-white py-12">
           <div className="mx-auto max-w-7xl px-4">
             <Titulo titulo="Ofertas de la semana" enlace="/tienda?ofertas=1" />
             <Rejilla>{ofertas.map((p) => <ProductoCard key={p.id} p={p} categoria={nombreCat(p.categoria_id)} />)}</Rejilla>
@@ -53,8 +53,8 @@ export default async function Portada() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pb-14">
-        <div className="relative overflow-hidden rounded-2xl bg-navy px-6 py-10 text-white sm:px-12">
-          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-marca/40 blur-3xl" />
+        <div className="fondo-marca relative overflow-hidden rounded-3xl px-6 py-10 text-white shadow-2xl shadow-navy/30 sm:px-12">
+          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-sky-400/30 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
               <h2 className="text-2xl font-black sm:text-3xl">¿No encuentras lo que buscas?</h2>
@@ -71,7 +71,10 @@ export default async function Portada() {
 function Titulo({ titulo, enlace }: { titulo: string; enlace?: string }) {
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
-      <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">{titulo}</h2>
+      <div>
+        <span className="mb-2 block h-1 w-12 rounded-full bg-gradient-to-r from-marca to-sky-400" />
+        <h2 className="text-2xl font-black tracking-tight text-navy sm:text-3xl">{titulo}</h2>
+      </div>
       {enlace && <Link href={enlace} className="shrink-0 text-sm font-semibold text-marca hover:underline">Ver todo →</Link>}
     </div>
   );
