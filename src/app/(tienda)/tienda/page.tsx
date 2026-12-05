@@ -38,27 +38,8 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
   const titulo = cat?.nombre ?? (sp.ofertas ? "Ofertas" : q ? `Resultados para “${sp.q}”` : "Todos los productos");
   const nombreCat = (id: number | null) => categorias.find((c) => c.id === id)?.nombre;
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <nav className="mb-2 text-xs text-slate-500"><Link href="/" className="hover:text-marca">Inicio</Link> / <span className="text-slate-800">{titulo}</span></nav>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-3xl font-black tracking-tight text-slate-900">{titulo}</h1>
-        <p className="text-sm text-slate-500">{lista.length} producto(s)</p>
-      </div>
-
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <aside className="space-y-6">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-900">Categorías</p>
-            <ul className="space-y-0.5 text-sm">
-              <li><Link href={url({ categoria: undefined })} className={`block rounded px-2 py-1.5 ${!cat ? "bg-navy font-semibold text-white" : "text-slate-700 hover:bg-slate-100"}`}>Todas</Link></li>
-              {categorias.map((c) => (
-                <li key={c.id}><Link href={url({ categoria: slugCategoria(c.nombre) })} className={`flex justify-between rounded px-2 py-1.5 ${cat?.id === c.id ? "bg-navy font-semibold text-white" : "text-slate-700 hover:bg-slate-100"}`}>
-                  {c.nombre}<span className="text-xs opacity-60">{productos.filter((p) => p.categoria_id === c.id).length}</span></Link></li>
-              ))}
-            </ul>
-          </div>
-          <form className="space-y-3">
+  const filtros = (
+    <form className="space-y-3">
             {sp.categoria && <input type="hidden" name="categoria" value={sp.categoria} />}
             {sp.q && <input type="hidden" name="q" value={sp.q} />}
             {sp.orden && <input type="hidden" name="orden" value={sp.orden} />}
@@ -70,9 +51,48 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
             </div>
             <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" name="disponibles" value="1" defaultChecked={Boolean(sp.disponibles)} /> Solo disponibles</label>
             <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" name="ofertas" value="1" defaultChecked={Boolean(sp.ofertas)} /> Solo ofertas</label>
-            <button className="w-full rounded-md bg-navy py-2 text-sm font-semibold text-white hover:bg-navy-claro">Aplicar filtros</button>
+            <button className="btn-degradado w-full">Aplicar filtros</button>
             <Link href="/tienda" className="block text-center text-xs text-slate-500 underline">Limpiar filtros</Link>
           </form>
+  );
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <nav className="mb-2 text-xs text-slate-500"><Link href="/" className="hover:text-marca">Inicio</Link> / <span className="text-slate-800">{titulo}</span></nav>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-black tracking-tight text-navy sm:text-3xl">{titulo}</h1>
+        <p className="text-sm text-slate-500">{lista.length} producto(s)</p>
+      </div>
+
+      {/* Celular: categorías deslizables y filtros plegables */}
+      <div className="-mx-4 mb-5 space-y-3 lg:hidden">
+        <div className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <Link href={url({ categoria: undefined })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${!cat ? "bg-gradient-to-r from-navy to-marca text-white shadow-md shadow-marca/25" : "border border-slate-200 bg-white text-slate-700"}`}>Todas</Link>
+          {categorias.map((c) => (
+            <Link key={c.id} href={url({ categoria: slugCategoria(c.nombre) })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${cat?.id === c.id ? "bg-gradient-to-r from-navy to-marca text-white shadow-md shadow-marca/25" : "border border-slate-200 bg-white text-slate-700"}`}>{c.nombre}</Link>
+          ))}
+        </div>
+        <details className="group mx-4 rounded-xl border border-slate-200 bg-white">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-navy">
+            Filtrar por precio y disponibilidad <span className="transition group-open:rotate-180">⌄</span>
+          </summary>
+          <div className="border-t border-slate-100 p-4">{filtros}</div>
+        </details>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+        <aside className="hidden space-y-6 lg:block">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-900">Categorías</p>
+            <ul className="space-y-0.5 text-sm">
+              <li><Link href={url({ categoria: undefined })} className={`block rounded px-2 py-1.5 ${!cat ? "bg-gradient-to-r from-navy to-marca font-semibold text-white" : "text-slate-700 hover:bg-slate-100"}`}>Todas</Link></li>
+              {categorias.map((c) => (
+                <li key={c.id}><Link href={url({ categoria: slugCategoria(c.nombre) })} className={`flex justify-between rounded px-2 py-1.5 ${cat?.id === c.id ? "bg-gradient-to-r from-navy to-marca font-semibold text-white" : "text-slate-700 hover:bg-slate-100"}`}>
+                  {c.nombre}<span className="text-xs opacity-60">{productos.filter((p) => p.categoria_id === c.id).length}</span></Link></li>
+              ))}
+            </ul>
+          </div>
+          {filtros}
         </aside>
 
         <section>

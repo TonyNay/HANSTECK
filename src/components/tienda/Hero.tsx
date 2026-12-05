@@ -34,7 +34,7 @@ export default function Hero({ slides }: { slides: Slide[] }) {
       <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,#000,transparent_75%)]" />
       {slides.map((s, k) => (
         <div key={s.id} className={`transition-opacity duration-700 ${k === i ? "relative opacity-100" : "pointer-events-none absolute inset-0 opacity-0"}`}>
-          <div className="relative mx-auto grid min-h-[420px] max-w-7xl items-center gap-8 px-4 py-12 md:grid-cols-2 md:py-16">
+          <div className="relative mx-auto grid min-h-[420px] max-w-7xl items-center gap-6 px-4 py-8 md:grid-cols-2 md:gap-8 md:py-16">
             <div className="order-2 md:order-1">
               {s.categoria && <p className="text-xs font-semibold uppercase tracking-[0.3em] text-sky-300">{s.categoria}</p>}
               <h2 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">{s.nombre}</h2>
@@ -49,7 +49,7 @@ export default function Hero({ slides }: { slides: Slide[] }) {
               </div>
             </div>
             <div className="order-1 flex justify-center md:order-2">
-              <div className="aspect-square w-60 overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/15 to-white/[0.02] p-6 shadow-2xl shadow-sky-500/20 ring-1 ring-white/15 backdrop-blur sm:w-80 lg:w-96">
+              <div className="aspect-square w-44 overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/15 to-white/[0.02] p-6 shadow-2xl shadow-sky-500/20 ring-1 ring-white/15 backdrop-blur sm:w-80 lg:w-96">
                 {s.imagen
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={s.imagen} alt={s.nombre} className="h-full w-full object-contain drop-shadow-2xl" />
