@@ -26,7 +26,7 @@ export default async function MiPerfil({ searchParams }: { searchParams: Promise
         <label className="block">
           <span className="etiqueta">Nombre a mostrar</span>
           <input name="nombre" className="input" defaultValue={actual} maxLength={60} required placeholder="Ej.: Tony, Antony Coral, Jefe…" />
-          <span className="mt-1 block text-xs text-slate-500">Escribe lo que quieras que salga después de "Hola,". También aparece en ventas, cajas y reportes.</span>
+          <span className="mt-1 block text-xs text-slate-500">Escribe lo que quieras que salga después de «Hola,». También aparece en ventas, cajas y reportes.</span>
         </label>
         <button className="btn-degradado">Guardar</button>
       </form>
