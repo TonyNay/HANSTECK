@@ -33,8 +33,9 @@ Sin Supabase configurado, el catálogo se muestra en **modo demostración** con 
    3. [`supabase/02_gestionpro.sql`](supabase/02_gestionpro.sql): caja, kardex, clientes, proveedores, roles (no borra datos)
    4. [`supabase/03_formal.sql`](supabase/03_formal.sql): correcciones de ventas, control de precios (solo admin), reportes de recargas y productos (no borra datos)
    5. [`supabase/04_tienda.sql`](supabase/04_tienda.sql): cuentas de clientes, pedidos web (con cuenta o invitado) y seguridad de registros
+   6. [`supabase/05_perfil.sql`](supabase/05_perfil.sql): cada usuario puede cambiar su propio nombre
 
-   Atajo: [`supabase/actualizar_hansteck.sql`](supabase/actualizar_hansteck.sql) junta los pasos 2 a 5 en un solo archivo.
+   Atajo: [`supabase/actualizar_hansteck.sql`](supabase/actualizar_hansteck.sql) junta los pasos 2 a 6 en un solo archivo.
 3. Ve a **Authentication → Users → Add user → Create new user** y crea un usuario para ti y otro para tu socio (correo + contraseña, marca *Auto Confirm User*).
 4. En **Authentication → Sign In / Providers**, deja activado *Allow new users to sign up* (lo usan los clientes de la tienda; quien se registre sin ser cliente entra al sistema **inactivo** hasta que el administrador lo active). En **Authentication → URL Configuration** pon *Site URL* = `https://hansteck.vercel.app` y agrega `https://hansteck.vercel.app/**` y `https://hansteck-git-gestionpro-hans-teck.vercel.app/**` en *Redirect URLs* (para el correo de confirmación).
 5. Toca **Connect** (arriba) y copia `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. (La antigua *anon key* también funciona.)

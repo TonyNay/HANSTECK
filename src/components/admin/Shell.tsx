@@ -107,11 +107,13 @@ export default function Shell({ menu, movil, usuario, alertas, cerrarSesion, chi
       </nav>
       <div className="m-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-marca text-xs font-bold text-white">{usuario.iniciales}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-white">{usuario.nombre}</span>
-            <span className="block text-[11px] text-sky-200/70">{usuario.rol}</span>
-          </span>
+          <Link href="/admin/perfil" title="Mi perfil: cambiar mi nombre" className="flex min-w-0 flex-1 items-center gap-3 rounded-md transition hover:opacity-80">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-marca text-xs font-bold text-white">{usuario.iniciales}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-white">{usuario.nombre}</span>
+              <span className="block text-[11px] text-sky-200/70">{usuario.rol}</span>
+            </span>
+          </Link>
           <form action={cerrarSesion}>
             <button className="rounded-md p-2 text-white/50 transition hover:bg-white/10 hover:text-white" title="Cerrar sesión" aria-label="Cerrar sesión"><Icono nombre="salir" className="h-4 w-4" /></button>
           </form>

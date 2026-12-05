@@ -64,7 +64,7 @@ export const MENU: GrupoMenu[] = [
       { href: "/admin/usuarios", texto: "Usuarios y roles", roles: ADMIN },
     ],
   },
-  { titulo: "Ayuda", icono: "?", items: [{ href: "/admin/manual", texto: "Manual de usuario", roles: TODOS }] },
+  { titulo: "Ayuda", icono: "?", items: [{ href: "/admin/manual", texto: "Manual de usuario", roles: TODOS }, { href: "/admin/perfil", texto: "Mi perfil", roles: TODOS }] },
 ];
 
 // Accesos rápidos de la barra inferior en el celular

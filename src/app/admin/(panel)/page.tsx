@@ -61,7 +61,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">Panel principal</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Hola, {(perfil.nombre ?? "").split(" ")[0] || "equipo"}</h1>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Hola, {(perfil.nombre && perfil.nombre !== perfil.email ? perfil.nombre : "") || "equipo"} <Link href="/admin/perfil" className="align-middle text-xs font-medium text-sky-300/80 hover:text-sky-200" title="Cambiar mi nombre">✎ cambiar</Link></h1>
             <p className="mt-1 text-sm text-white/60 first-letter:uppercase">{new Date().toLocaleDateString("es-PE", { timeZone: "America/Lima", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
           </div>
           <div className="flex flex-wrap gap-2">

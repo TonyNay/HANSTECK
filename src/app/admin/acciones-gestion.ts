@@ -248,3 +248,19 @@ export async function cambiarDestacado(formData: FormData) {
   await supabase.from("productos").update({ destacado: formData.get("destacado") === "1" }).eq("id", num(formData.get("id")));
   revalidatePath("/", "layout");
 }
+
+// ---------- Mi perfil: el nombre con el que el sistema saluda ----------
+export async function cambiarMiNombre(formData: FormData) {
+  const yo = await exigirRol(["admin", "vendedor", "almacen"]);
+  const nombre = (txt(formData.get("nombre")) ?? "").slice(0, 60);
+  if (!nombre) redirect("/admin/perfil?error=1");
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("cambiar_mi_nombre", { p_nombre: nombre });
+  // Si aún no se ejecutó 05_perfil.sql, el administrador igual puede guardarlo directamente
+  if (error) {
+    const r = await supabase.from("perfiles").update({ nombre }).eq("id", yo.id);
+    if (r.error) redirect("/admin/perfil?error=2");
+  }
+  revalidatePath("/admin", "layout");
+  redirect("/admin/perfil?ok=1");
+}

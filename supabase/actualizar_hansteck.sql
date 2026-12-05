@@ -1,4 +1,4 @@
--- HansTeck: actualización completa (permisos + GestiónPRO + formal + tienda). No borra datos. Se puede ejecutar más de una vez.
+-- HansTeck: actualización completa (permisos + GestiónPRO + formal + tienda + perfil). No borra datos. Se puede ejecutar más de una vez.
 
 -- ===================== permisos.sql =====================
 -- =====================================================================
@@ -673,3 +673,16 @@ create policy "equipo borra fotos" on storage.objects for delete to authenticate
 grant select, update on cuentas_clientes to authenticated;
 grant select, update on pedidos_web to authenticated;
 grant execute on function crear_pedido_web(jsonb, text, text, bigint, text, text) to anon, authenticated;
+
+-- ===================== 05_perfil.sql =====================
+-- HansTeck 05: cada usuario del equipo puede cambiar su propio nombre (el que sale en "Hola, ...").
+-- Ejecutar después de 04_tienda.sql. No borra datos. Se puede ejecutar más de una vez.
+create or replace function cambiar_mi_nombre(p_nombre text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(trim(p_nombre), '') = '' then raise exception 'Escribe un nombre'; end if;
+  update perfiles set nombre = left(trim(p_nombre), 60) where id = auth.uid() and activo;
+end $$;
+
+revoke execute on function cambiar_mi_nombre(text) from anon, public;
+grant execute on function cambiar_mi_nombre(text) to authenticated;
