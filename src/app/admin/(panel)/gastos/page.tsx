@@ -13,8 +13,8 @@ export default async function Gastos() {
   return (
     <div className="space-y-4">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">Gastos</h1>
-        <p className="text-sm text-gray-500">Este mes: <b>{soles(delMes)}</b></p>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Gastos</h1>
+        <p className="text-sm text-slate-500">Este mes: <b>{soles(delMes)}</b></p>
       </div>
       <form action={registrarGasto} className="tarjeta grid grid-cols-2 gap-3">
         <input name="monto" type="number" step="0.01" min="0.01" className="input" placeholder="Monto (S/)" required />
@@ -30,7 +30,7 @@ export default async function Gastos() {
           <div key={g.id} className="tarjeta flex items-center justify-between gap-3 p-3 text-sm">
             <div className="min-w-0 flex-1">
               <p className="font-semibold capitalize">{g.categoria}</p>
-              <p className="truncate text-xs text-gray-500">{g.fecha}{g.descripcion && ` · ${g.descripcion}`}</p>
+              <p className="truncate text-xs text-slate-500">{g.fecha}{g.descripcion && ` · ${g.descripcion}`}</p>
             </div>
             <p className="font-semibold">{soles(g.monto)}</p>
             <form action={eliminarGasto}><input type="hidden" name="id" value={g.id} /><button className="text-xs text-red-500" aria-label="Eliminar">✕</button></form>

@@ -12,6 +12,9 @@ export type ProductoPublico = {
   stock: number;
   imagen_url: string | null;
   destacado: boolean;
+  caracteristicas?: string | null;
+  garantia?: string | null;
+  creado_en?: string;
 };
 
 export type Producto = ProductoPublico & {
